@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegAtlas</title>
+<meta name="description" content="RegAtlas: a searchable, offline atlas of IP-XACT register maps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body data-search="search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="brand" href="#/">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">RegAtlas</span>
+    <span class="brand-sub">1 register map in 1 folder(s)</span></span>
+  </a>
+  </div>
+  <button class="search-trigger" id="search-btn" aria-label="Search all register maps"></button>
+  <div class="top-actions"><button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register maps"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+<div class="pal-wrap" id="pal" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Search all register maps">
+    <div class="pal-in"><span id="pal-icon"></span>
+      <input id="pal-in" placeholder="Search every register map: registers, fields, values…"
+             autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
+             aria-controls="pal-res" aria-label="Search all register maps">
+      <kbd>Esc</kbd></div>
+    <div class="pal-res" id="pal-res" role="listbox"></div>
+    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+      <span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+<script id="index-data" type="application/json">{"groups":[{"name":"peripherals","maps":[{"name":"DEMO_UART","blocks":2,"registers":9,"fields":32,"anomalies":null,"library":"peripherals","version":"1.0","withheld":[],"file":"DEMO_UART","href":"peripherals/DEMO_UART.html"}]}]}</script>
+<script src="assets/fuzzy.js"></script>
+<script src="nav.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/index.js"></script>
+</body>
+</html>

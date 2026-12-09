@@ -24,7 +24,7 @@
     view: "overview", b: 0, r: null, filter: "", sortKey: "addressOffset", sortDir: 1,
     anomType: "all", anomLimit: 100, routeKey: "", dtBase: "",
     value: null, valueText: "", bitsMode: "normal", vals: {}, regsMode: "normal",
-    mapMode: "normal", mapOnlyBad: false, calcOpen: false
+    mapMode: "normal", mapOnlyBad: false, calcOpen: true
   };
 
   // ---------- storage (may be blocked on file:// - always optional) ----------
@@ -258,11 +258,20 @@
   // Every destination is a real #/ link, so back/forward, middle-click and shared links work.
   function parseHash() {
     var p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-    var v = p[0] || "overview", b = +p[1], r = +p[2];
+    var v = p[0] || "overview", b = +p[1], r = +p[2], f = +p[3];
     if (VIEWS.indexOf(v) < 0) v = "overview";
     if (isNaN(b) || !BLOCKS[b]) b = 0;
     if (v === "reg" && !BLOCKS[b].registers[r]) v = "block";
-    return { view: v, b: b, r: v === "reg" ? r : null };
+    // #/reg/b/r/f (a search result) also points at field f of the register.
+    var fieldOk = v === "reg" && !isNaN(f) && !!BLOCKS[b].registers[r].fields[f];
+    return { view: v, b: b, r: v === "reg" ? r : null, f: fieldOk ? f : null };
+  }
+  // Marks the field a search result pointed at, and scrolls its row into view.
+  function pointAtField(i) {
+    var row = document.querySelector('#ft tr[data-f="' + i + '"]');
+    if (!row) return;
+    row.classList.add("pointed");
+    row.scrollIntoView({ block: "center" });
   }
   function route() {
     var p = parseHash();
@@ -275,6 +284,7 @@
     if (fresh) loadRegValue(p);
     S.routeKey = key;
     render(fresh);
+    if (p.f != null) pointAtField(p.f);
     syncNav();
     document.body.classList.remove("nav-open");
   }
@@ -604,12 +614,13 @@
         }).join("") + '</div></details>' : "";
       var past = f.bitOffset + f.bitWidth > BITS;
       var rs = fieldReset(f), differs = fv && rs != null && fv.num != null && fv.num !== rs;
-      var valCell = val ? '<td class="nowrap val-cell"><span class="mono' +
-        (fv.num === 0 ? " zero" : "") + '">' + esc(fv.hex) + '</span>' +
-        (hit ? ' <span class="chip en-chip" title="Matches this enumerated value">' +
-          esc(hit.name) + '</span>' : "") +
-        (differs ? ' <span class="chip warn" title="Differs from the reset value ' +
-          esc(reset) + '">≠ reset</span>' : "") + '</td>' : "";
+      // Chips first, so the right-aligned hex values line up whatever chips a row has.
+      var valCell = val ? '<td class="nowrap val-cell hex">' +
+        (differs ? '<span class="chip warn" title="Differs from the reset value ' +
+          esc(reset) + '">≠ reset</span> ' : "") +
+        (hit ? '<span class="chip en-chip" title="Matches this enumerated value">' +
+          esc(hit.name) + '</span> ' : "") + '<span class="mono' +
+        (fv.num === 0 ? " zero" : "") + '">' + esc(fv.hex) + '</span></td>' : "";
       return '<tr data-f="' + x.i + '"><td class="mono nowrap">' + bitRange(f.bitOffset,
         f.bitWidth) + (past ? '<div><span class="chip bad past-chip" title="Declared ' +
           'beyond the register’s ' + BITS + ' bits - check the source XML">' +
@@ -617,14 +628,15 @@
         '</td><td class="f-name">' + esc(f.name) + internalChip(f) + (f.modifiedWriteValue
           ? ' <span class="chip" title="Write semantics">' + esc(f.modifiedWriteValue)
             + '</span>' : "") +
-        '</td><td>' + accChip(f.access) + '</td><td class="nowrap">' + (reset
+        '</td><td>' + accChip(f.access) + '</td><td class="nowrap hex">' + (reset
           ? (interactive ? copyable(reset) : '<span class="mono">' + esc(reset) + '</span>')
           : '<span class="muted">—</span>') + '</td>' + valCell +
         '<td class="desc">' + fieldDesc(f.description, interactive) + fieldMeta(f, enums,
           interactive) + '</td></tr>';
     }).join("");
     return '<table class="ftable"><thead><tr><th>Bits</th><th>Field</th><th>Access</th>' +
-      '<th>Reset</th>' + (val ? '<th>Value</th>' : "") + '<th>Description</th></tr></thead>' +
+      '<th class="hex">Reset</th>' + (val ? '<th class="hex">Value</th>' : "") +
+      '<th>Description</th></tr></thead>' +
       '<tbody>' + (body || '<tr><td colspan="6" class="muted">This register declares no fields.' +
       '</td></tr>') + '</tbody></table>';
   }
@@ -636,7 +648,8 @@
   function calcToggle() {
     return '<button class="btn sm calc-btn" data-calc="1" aria-expanded="' + S.calcOpen +
       '" title="Show or hide the value calculator">Value calculator' +
-      icon(S.calcOpen ? "chevUp" : "chevDown", 14) + '</button>';
+      // The calculator opens to the button's left: open, the arrow points at it.
+      icon(S.calcOpen ? "left" : "right", 14) + '</button>';
   }
   // The register page's calculator: error line, hint, the hex input, Reset, and the toggle.
   // Only register pages have one; block pages show the values it sets. The box holds the
@@ -1057,14 +1070,15 @@
         '"><td><span class="blk-dot" style="background:' + PALETTE[i % PALETTE.length] +
         '"></span><a class="reg-link" href="' + hrefBlock(i) + '">' + esc(b.name) + '</a>' +
         (clash.length ? ' <span class="chip bad" title="Overlaps ' + esc(clash.join(", ")) +
-          '">' + icon("warning", 11) + clash.length + '</span>' : "") + '</td><td>' +
-        copyable(baseOf(i)) + '</td><td class="mono nowrap">' + esc(b.range) +
+          '">' + icon("warning", 11) + clash.length + '</span>' : "") + '</td><td class="hex">' +
+        copyable(baseOf(i)) + '</td><td class="mono nowrap hex">' + esc(b.range) +
         ' <span class="muted">· ' + fmtBytes(toInt(b.range)) + '</span></td><td>' + srcChip(b) +
         '</td><td class="num">' + b.registers.length.toLocaleString() + '</td></tr>';
     }).join("");
     return '<section class="panel grow"><div class="panel-head"><h2>Address blocks</h2>' +
       '<span class="muted">click a row to open the block</span></div><div class="tscroll">' +
-      '<table class="blocks"><thead><tr><th>Block</th><th>Base address</th><th>Range</th>' +
+      '<table class="blocks"><thead><tr><th>Block</th><th class="hex">Base address</th>' +
+      '<th class="hex">Range</th>' +
       '<th>Type</th><th class="num">Registers</th></tr></thead><tbody>' +
       rows + '</tbody></table></div></section>';
   }
@@ -1259,20 +1273,21 @@
     if (!rows.length) return '<tr><td colspan="7" class="empty">No registers match.</td></tr>';
     return rows.map(function (r) {
       var ri = b.registers.indexOf(r), h = hrefReg(S.b, ri);
-      return '<tr data-href="' + h + '" data-ri="' + ri + '"><td>' + copyable(r.addressOffset) +
-        '</td><td>' + copyable(hx(base + toInt(r.addressOffset))) + '</td><td><a ' +
+      return '<tr data-href="' + h + '" data-ri="' + ri + '"><td class="hex">' +
+        copyable(r.addressOffset) + '</td><td class="hex">' +
+        copyable(hx(base + toInt(r.addressOffset))) + '</td><td><a ' +
         'class="reg-link" href="' + h + '">' + esc(r.name) + '</a>' + internalChip(r) +
         '</td><td>' + r.fields.length +
-        '</td><td>' + accChip(r.access) + '</td><td class="row-val-cell">' + rowValue(S.b, ri, r) +
+        '</td><td>' + accChip(r.access) + '</td><td class="row-val-cell hex">' + rowValue(S.b, ri, r) +
         '</td><td class="desc"><div ' +
         'class="clamp">' + esc(r.description) + '</div></td></tr>';
     }).join("");
   }
   function renderBlock() {
     var b = BLOCKS[S.b], rows = tableRows(), clash = overlapsOf(S.b);
-    var head = [["addressOffset", "Offset"], [null, "Full address"], ["name", "Name"],
-                [null, "Fields"], ["access", "Access"], [null, "Value"],
-                [null, "Description"]];
+    var head = [["addressOffset", "Offset", "hex"], [null, "Full address", "hex"],
+                ["name", "Name"], [null, "Fields"], ["access", "Access"],
+                [null, "Value", "hex"], [null, "Description"]];
     return '<div class="page fill">' + pageTop({
         title: b.name,
         chips: srcChip(b) + (clash.length ? '<span class="chip bad" title="Overlaps ' +
@@ -1292,7 +1307,9 @@
       '<span class="muted" id="row-count">' + rows.length + ' / ' + b.registers.length +
       '</span></div><div class="tscroll"><table class="regs"><thead><tr>' +
       head.map(function (h) {
-        return '<th' + (h[0] ? ' class="sortable" data-sort="' + h[0] + '" aria-sort="' +
+        var cls = [h[0] ? "sortable" : "", h[2] || ""].join(" ").trim();
+        return '<th' + (cls ? ' class="' + cls + '"' : "") + (h[0] ? ' data-sort="' + h[0] +
+          '" aria-sort="' +
           (S.sortKey === h[0] ? (S.sortDir > 0 ? "ascending" : "descending") : "none") + '"' : "") +
           '>' + h[1] + (S.sortKey === h[0] ? (S.sortDir > 0 ? " ▲" : " ▼") : "") + '</th>';
       }).join("") + '</tr></thead><tbody id="rows">' + tableBody(rows) + '</tbody></table>' +
@@ -1580,12 +1597,13 @@
       'filter above the tree searches this register map’s register names, offsets ' +
       '<i>and field names</i>; <b>Sort</b> orders blocks and registers by address or by ' +
       'name.</li>' +
-      '<li><b>Search</b> (<kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>) looks through ' +
-        'registers, fields, enumerated values, offsets and full addresses in <i>every</i> ' +
-        'register map, not just this one; hits in this one come first. Matching is fuzzy: ' +
-        '<code>tldbg</code> finds <code>TLDebugModule</code>, and a small typo still ' +
-        'finds the word. The filters in the sidebar, the block table and the print picker ' +
-        'match the same way.</li>' +
+      '<li><b>Search</b> (<kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd>, then <kbd>Enter</kbd>) ' +
+        'opens a results page for <i>every</i> register map: names, descriptions, values, ' +
+        'offsets and addresses of register maps, blocks, registers, fields and enumerated ' +
+        'values, with filters for scope, kind and access. <code>CTRL*</code> and ' +
+        '<code>ST?T</code> are patterns, <code>/regex/</code> a regular expression; Back ' +
+        'returns to the same results. The filters in the sidebar, the block table and the ' +
+        'print picker match fuzzily: <code>tldbg</code> finds <code>TLDebugModule</code>.</li>' +
       '<li>Every page has its own link (the URL after <code>#</code>), so back/forward work and ' +
       'you can send someone straight to a register.</li>' +
       '<li>Click any address, offset or reset value to copy it.</li>' +
@@ -1654,10 +1672,11 @@
       'clicking opens the register.</li></ul></div></section>' +
       '<section class="panel"><div class="panel-head"><h2>Keyboard shortcuts</h2></div><div ' +
         'class="panel-body">' +
-      keys([[["Ctrl", "K"], "Search everything"], [["/"], "Search everything"],
+      keys([[["Ctrl", "K"], "Go to the search box (Enter searches every register map)"],
+            [["/"], "Go to the search box"],
             [["j"], "Next register"], [["k"], "Previous register"], [["?"], "This guide"],
             [["M"], "Overview: maximize / restore the address map"],
-            [["Esc"], "Close search, the overlap details or the navigation drawer; " +
+            [["Esc"], "Close the overlap details or the navigation drawer; " +
               "leave an input"]]) + '</div></section>' +
       '<section class="panel"><div class="panel-head"><h2>Terminology</h2></div><div ' +
         'class="panel-body"><dl>' +
@@ -1730,39 +1749,6 @@
       '(Full the first time).</p></div></section></div>';
   }
 
-  // ---------- global search palette (shell.js) ----------
-  // Ctrl+K searches EVERY register map. This register map's own rows come straight from its data (so they
-  // work offline and open in place) and rank first; the shell adds the other register maps' rows.
-  var INDEX = null;
-  function ownEntries() {
-    if (INDEX) return INDEX;
-    INDEX = [];
-    BLOCKS.forEach(function (b, bi) {
-      INDEX.push({ k: "Block", l: b.name, s: plural(b.registers.length, "register"),
-                   h: hrefBlock(bi), t: b.name.toLowerCase() });
-      b.registers.forEach(function (r, ri) {
-        var h = hrefReg(bi, ri), full = hx(fullAddr(bi, ri));
-        INDEX.push({ k: "Register", l: r.name, s: (BLOCKS.length > 1 ? b.name + " · " : "") +
-          r.addressOffset + " · " + full, h: h,
-          t: (r.name + " " + r.addressOffset + " " + full).toLowerCase() });
-        r.fields.forEach(function (f) {
-          INDEX.push({ k: "Field", l: f.name, s: r.name + " [" + bitRange(f.bitOffset,
-            f.bitWidth) + "]", h: h, t: f.name.toLowerCase() });
-          f.enumeratedValues.forEach(function (e) {
-            INDEX.push({ k: "Enum value", l: e.name, s: r.name + "." + f.name + " = " + e.value,
-                         h: h, t: e.name.toLowerCase() });
-          });
-        });
-      });
-    });
-    return INDEX;
-  }
-  function goToEntries() {
-    return PAGES.concat([["guide", "Guide", "help"]]).map(function (p) {
-      return { k: "Go to", l: p[1], s: "", h: "#/" + p[0] };
-    }).concat([{ k: "Go to", l: "All register maps", s: "the index", h: "../index.html" }]);
-  }
-
   // ---------- print: three datasheets built on demand ----------
   // The Print button opens a menu. "Full datasheet" prints everything straight away; "Address
   // blocks" and "Bit layouts" first ask WHICH blocks / registers to include (a picker dialog)
@@ -1833,16 +1819,17 @@
     var rows = BLOCKS.map(function (b, i) {
       if (only && !only[i]) return "";
       var clash = overlapsOf(i);
-      return '<tr><td>' + esc(b.name) + '</td><td class="mono">' + esc(baseOf(i)) +
-        '</td><td class="mono">' + esc(b.range) + ' · ' + fmtBytes(toInt(b.range)) + '</td><td>' +
+      return '<tr><td>' + esc(b.name) + '</td><td class="mono hex">' + esc(baseOf(i)) +
+        '</td><td class="mono hex">' + esc(b.range) + ' · ' + fmtBytes(toInt(b.range)) +
+        '</td><td>' +
         (b.baseAddressSource === "source" ? "source base" : "component-relative") +
         '</td><td class="num">' + b.registers.length.toLocaleString() + '</td><td>' +
         (clash.length ? "overlaps " + esc(clash.slice(0, 3).join(", ")) +
           (clash.length > 3 ? " +" + (clash.length - 3) : "") : "-") + '</td></tr>';
     }).join("");
     return '<section class="p-sum"><div class="p-map">' + map + '</div>' +
-      '<h2>Address blocks</h2><table class="p-table"><thead><tr><th>Block</th><th>Base address' +
-      '</th><th>Range</th><th>Type</th><th class="num">Registers</th><th>Overlaps</th></tr>' +
+      '<h2>Address blocks</h2><table class="p-table"><thead><tr><th>Block</th><th class="hex">' +
+      'Base address</th><th class="hex">Range</th><th>Type</th><th class="num">Registers</th><th>Overlaps</th></tr>' +
       '</thead><tbody>' + rows + '</tbody></table></section>';
   }
   function printBlockHead(b, bi) {
@@ -1854,14 +1841,15 @@
   // Block-level detail: the register layout bar and a compact register list (no bit layouts).
   function printBlock(b, bi) {
     var list = b.registers.map(function (r, ri) {
-      return '<tr><td>' + esc(r.name) + '</td><td class="mono">' + esc(r.addressOffset) +
-        '</td><td class="mono">' + hx(fullAddr(bi, ri)) + '</td><td>' + esc(r.access || "-") +
+      return '<tr><td>' + esc(r.name) + '</td><td class="mono hex">' + esc(r.addressOffset) +
+        '</td><td class="mono hex">' + hx(fullAddr(bi, ri)) + '</td><td>' +
+        esc(r.access || "-") +
         '</td><td class="num">' + r.fields.length + '</td></tr>';
     }).join("");
     return '<section class="p-blk">' + printBlockHead(b, bi) +
       scaled(noIds(blockLayout(b, bi, true)), "regs", bi) +
-      '<table class="p-table p-regs"><thead><tr><th>Register</th><th>Offset</th>' +
-      '<th>Full address</th><th>Access</th><th class="num">Fields</th></tr></thead><tbody>' +
+      '<table class="p-table p-regs"><thead><tr><th>Register</th><th class="hex">Offset</th>' +
+      '<th class="hex">Full address</th><th>Access</th><th class="num">Fields</th></tr></thead><tbody>' +
       list + '</tbody></table></section>';
   }
   // Register-level detail: bit layout + field table.
@@ -2294,11 +2282,6 @@
       if (ev.key === "Escape") { ev.preventDefault(); pdClose(); }
       return;
     }
-    if (SH.onKey(ev)) return;  // the palette took it
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
-      ev.preventDefault();
-      return SH.palOpen();
-    }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (printOpen) {
       if (ev.key === "Escape") {
@@ -2328,7 +2311,6 @@
       return;
     }
     if (typing) return;
-    if (ev.key === "/") { ev.preventDefault(); return SH.palOpen(); }
     if (ev.key === "?") { ev.preventDefault(); return go("#/guide"); }
     if ((ev.key === "m" || ev.key === "M") && S.view === "overview" && BLOCKS.length) {
       ev.preventDefault();
@@ -2356,15 +2338,9 @@
   S.regsMode = load("regsMode", window.innerHeight < 760 ? "min" : "normal") === "min"
     ? "min" : "normal";
   S.mapOnlyBad = !!load("mapOnlyBad", false);
-  S.calcOpen = !!load("calcOpen", false);
-  SH.init({
-    goTo: goToEntries, own: ownEntries, go: go, ownRegs: ownRegs, selfNav: selfNav,
-    // Register maps sit one folder below the root; this register map's own rows come from ownEntries.
-    prefix: "../", self: SELF,
-    notes: { loading: "Loading the other register maps…",
-             failed: "Other register maps are unavailable here (search-index.js not found) - " +
-               "showing this one only." }
-  });
+  S.calcOpen = !!load("calcOpen", true);  // open until you close it
+  // Register maps sit one folder below the site root.
+  SH.init({ ownRegs: ownRegs, selfNav: selfNav, prefix: "../", self: SELF });
   document.getElementById("print-btn").innerHTML = icon("print", 16) +
     '<span class="btn-label">Print</span>';
   buildNav();

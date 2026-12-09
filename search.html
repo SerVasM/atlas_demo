@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · RegAtlas</title>
+<meta name="description" content="RegAtlas: search every register map.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body data-search="search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="brand" href="index.html">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">RegAtlas</span>
+    <span class="brand-sub">Search</span></span>
+  </a>
+  </div>
+  <form class="search-box" id="search-form" role="search" action="search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
+  <div class="top-actions"><button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register maps"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+
+<script src="assets/fuzzy.js"></script>
+<script src="nav.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/search.js"></script>
+</body>
+</html>

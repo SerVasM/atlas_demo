@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO_TIMER register map</title>
+<meta name="description" content="RegAtlas: register map of DEMO_TIMER.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/main.css">
+</head>
+<body data-search="../search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="btn ghost" id="to-index" href="../index.html"
+     title="Back to all register maps">&#8249; <span class="btn-label">All register maps</span></a>
+  <a class="brand" href="#/overview">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">DEMO_TIMER</span>
+    <span class="brand-sub">Register map · 3 address blocks · 10 registers · 18 fields</span></span>
+  </a>
+  </div>
+  <form class="search-box" id="search-form" role="search" action="../search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
+  <div class="top-actions">
+    <button class="btn ghost" id="print-btn" title="Print or save as PDF" aria-haspopup="menu"
+            aria-expanded="false"></button>
+    <button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register navigation"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="issues-btn" id="issues-btn" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="issues-pop" hidden></button>
+<div class="issues-pop" id="issues-pop" role="dialog" aria-label="Address-block overlaps"
+     hidden></div>
+<div class="print-menu" id="print-menu" role="menu" aria-label="Print options" hidden></div>
+<div class="pd-wrap" id="print-dlg" hidden>
+  <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title"></div>
+</div>
+<div id="print-root"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="hatch" width="4" height="4" patternTransform="rotate(45)"
+    patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" style="fill:var(--sunken)"></rect>
+    <line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--line-2)" stroke-width="1.4"></line>
+  </pattern></defs></svg>
+<script id="regmap-summary" type="application/json">{"name":"DEMO_TIMER","blocks":3,"registers":10,"fields":18,"anomalies":null,"library":"system","version":"1.0","withheld":[]}</script>
+<script id="regmap-data" type="application/json">{"component":{"id":"DEMO_TIMER","vendor":"example.com","library":"system","name":"DEMO_TIMER","version":"1.0","memoryMapName":"DEMO_TIMER_MAP","addressBlocks":[{"name":"TIMER0","baseAddress":"0x40004000","baseAddressSource":"source","range":"0x20","width":32,"access":null,"registers":[{"name":"CTRL","description":"Channel enable, counting mode and prescaler.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"EN","description":"Start counting.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"MODE","description":"What happens when COUNT reaches zero.","bitOffset":1,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[{"name":"ONE_SHOT","description":"Stop and clear EN.","value":"0"},{"name":"PERIODIC","description":"Reload from LOAD and keep going.","value":"1"},{"name":"PWM","description":"Periodic, with the output high while COUNT is below COMPARE.","value":"2"}]},{"name":"PRESCALE","description":"Clock divider in front of the counter.","bitOffset":4,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[{"name":"DIV_1","description":"","value":"0"},{"name":"DIV_16","description":"","value":"1"},{"name":"DIV_256","description":"","value":"2"}]},{"name":"IRQ_EN","description":"Interrupt when COUNT reaches zero.","bitOffset":8,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":3,"end":3},{"start":6,"end":7},{"start":9,"end":31}]},{"name":"LOAD","description":"Value COUNT starts from, and reloads in periodic and PWM modes.","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"LOAD","description":"Start value; 0xFFFFFFFF is the longest period.","bitOffset":0,"bitWidth":32,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0xFFFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]},{"name":"COUNT","description":"Current count, counting down.","addressOffset":"0x8","endOffset":"0xb","size":32,"access":"read-only","fields":[{"name":"COUNT","description":"Counter value.","bitOffset":0,"bitWidth":32,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0xFFFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]},{"name":"COMPARE","description":"PWM threshold: the output is high while COUNT is below it.","addressOffset":"0xc","endOffset":"0xf","size":32,"access":"read-write","fields":[{"name":"COMPARE","description":"Threshold.","bitOffset":0,"bitWidth":32,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x7FFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]}],"reservedGaps":[{"start":"0x10","end":"0x1f"}]},{"name":"TIMER1","baseAddress":"0x40004020","baseAddressSource":"source","range":"0x20","width":32,"access":null,"registers":[{"name":"CTRL","description":"Channel enable, counting mode and prescaler.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"EN","description":"Start counting.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"MODE","description":"What happens when COUNT reaches zero (see TIMER0).","bitOffset":1,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"PRESCALE","description":"Clock divider in front of the counter (see TIMER0).","bitOffset":4,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"IRQ_EN","description":"Interrupt when COUNT reaches zero.","bitOffset":8,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":3,"end":3},{"start":6,"end":7},{"start":9,"end":31}]},{"name":"LOAD","description":"Value COUNT starts from, and reloads in periodic and PWM modes.","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"LOAD","description":"Start value.","bitOffset":0,"bitWidth":32,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0xFFFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]},{"name":"COUNT","description":"Current count, counting down.","addressOffset":"0x8","endOffset":"0xb","size":32,"access":"read-only","fields":[{"name":"COUNT","description":"Counter value.","bitOffset":0,"bitWidth":32,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0xFFFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]},{"name":"COMPARE","description":"PWM threshold: the output is high while COUNT is below it.","addressOffset":"0xc","endOffset":"0xf","size":32,"access":"read-write","fields":[{"name":"COMPARE","description":"Threshold.","bitOffset":0,"bitWidth":32,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x7FFFFFFF"}],"enumeratedValues":[]}],"bitGaps":[]}],"reservedGaps":[{"start":"0x10","end":"0x1f"}]},{"name":"TIMER_COMMON","baseAddress":"0x40004080","baseAddressSource":"source","range":"0x10","width":32,"access":null,"registers":[{"name":"CTRL","description":"Start both channels together, and freeze them in debug halt.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"SYNC_START","description":"Write 1 to set EN of both channels in the same clock.","bitOffset":0,"bitWidth":1,"access":"write-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"DBG_FREEZE","description":"Stop counting while the CPU is halted by a debugger.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]}],"bitGaps":[{"start":2,"end":31}]},{"name":"IRQ_STAT","description":"Channels that reached zero. Write 1 to a bit to clear it.","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"CH0","description":"Channel 0 reached zero.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"CH1","description":"Channel 1 reached zero.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":2,"end":31}]}],"reservedGaps":[{"start":"0x8","end":"0xf"}]}]},"stats":{"addressBlockCount":3,"registerCount":10,"fieldCount":18,"accessBreakdown":{"read-write":15,"read-only":2,"write-only":1},"blocks":[{"blockIndex":0,"addressBlock":"TIMER0","rangeBytes":32,"registerCount":4},{"blockIndex":1,"addressBlock":"TIMER1","rangeBytes":32,"registerCount":4},{"blockIndex":2,"addressBlock":"TIMER_COMMON","rangeBytes":16,"registerCount":2}],"heaviestRegisters":[{"blockIndex":0,"registerIndex":0,"addressBlock":"TIMER0","register":"CTRL","fieldCount":4},{"blockIndex":1,"registerIndex":0,"addressBlock":"TIMER1","register":"CTRL","fieldCount":4},{"blockIndex":2,"registerIndex":0,"addressBlock":"TIMER_COMMON","register":"CTRL","fieldCount":2},{"blockIndex":2,"registerIndex":1,"addressBlock":"TIMER_COMMON","register":"IRQ_STAT","fieldCount":2},{"blockIndex":0,"registerIndex":1,"addressBlock":"TIMER0","register":"LOAD","fieldCount":1},{"blockIndex":0,"registerIndex":2,"addressBlock":"TIMER0","register":"COUNT","fieldCount":1},{"blockIndex":0,"registerIndex":3,"addressBlock":"TIMER0","register":"COMPARE","fieldCount":1},{"blockIndex":1,"registerIndex":1,"addressBlock":"TIMER1","register":"LOAD","fieldCount":1},{"blockIndex":1,"registerIndex":2,"addressBlock":"TIMER1","register":"COUNT","fieldCount":1},{"blockIndex":1,"registerIndex":3,"addressBlock":"TIMER1","register":"COMPARE","fieldCount":1}]}}</script>
+<script src="../assets/fuzzy.js"></script>
+<script src="../nav.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/main.js"></script>
+</body>
+</html>

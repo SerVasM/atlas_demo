@@ -18,28 +18,21 @@
   <a class="brand" href="#/">
     <span class="logo" aria-hidden="true"></span>
     <span class="brand-text"><span class="brand-name">RegAtlas</span>
-    <span class="brand-sub">1 register map in 1 folder(s)</span></span>
+    <span class="brand-sub">5 register maps in 2 folder(s)</span></span>
   </a>
   </div>
-  <button class="search-trigger" id="search-btn" aria-label="Search all register maps"></button>
+  <form class="search-box" id="search-form" role="search" action="search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
   <div class="top-actions"><button class="btn ghost" id="theme-btn"></button></div>
 </header>
 <aside class="side" id="side" aria-label="Register maps"></aside>
 <div class="backdrop" id="backdrop"></div>
 <main id="main" tabindex="-1"></main>
-<div class="pal-wrap" id="pal" hidden>
-  <div class="pal" role="dialog" aria-modal="true" aria-label="Search all register maps">
-    <div class="pal-in"><span id="pal-icon"></span>
-      <input id="pal-in" placeholder="Search every register map: registers, fields, values…"
-             autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
-             aria-controls="pal-res" aria-label="Search all register maps">
-      <kbd>Esc</kbd></div>
-    <div class="pal-res" id="pal-res" role="listbox"></div>
-    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-      <span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
-  </div>
-</div>
-<script id="index-data" type="application/json">{"groups":[{"name":"peripherals","maps":[{"name":"DEMO_UART","blocks":2,"registers":9,"fields":32,"anomalies":null,"library":"peripherals","version":"1.0","withheld":[],"file":"DEMO_UART","href":"peripherals/DEMO_UART.html"}]}]}</script>
+<script id="index-data" type="application/json">{"groups":[{"name":"peripherals","maps":[{"name":"DEMO_GPIO","blocks":1,"registers":9,"fields":13,"anomalies":null,"library":"peripherals","version":"1.2","withheld":[],"file":"DEMO_GPIO","href":"peripherals/DEMO_GPIO.html"},{"name":"DEMO_SPI","blocks":1,"registers":5,"fields":13,"anomalies":null,"library":"peripherals","version":"2.0","withheld":[],"file":"DEMO_SPI","href":"peripherals/DEMO_SPI.html"},{"name":"DEMO_UART","blocks":2,"registers":9,"fields":32,"anomalies":null,"library":"peripherals","version":"1.0","withheld":[],"file":"DEMO_UART","href":"peripherals/DEMO_UART.html"}]},{"name":"system","maps":[{"name":"DEMO_CLOCKS","blocks":1,"registers":7,"fields":20,"anomalies":null,"library":"system","version":"1.1","withheld":[],"file":"DEMO_CLOCKS","href":"system/DEMO_CLOCKS.html"},{"name":"DEMO_TIMER","blocks":3,"registers":10,"fields":18,"anomalies":null,"library":"system","version":"1.0","withheld":[],"file":"DEMO_TIMER","href":"system/DEMO_TIMER.html"}]}]}</script>
 <script src="assets/fuzzy.js"></script>
 <script src="nav.js"></script>
 <script src="assets/shell.js"></script>

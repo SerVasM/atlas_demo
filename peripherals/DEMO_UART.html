@@ -23,7 +23,12 @@
     <span class="brand-sub">Register map · 2 address blocks · 9 registers · 32 fields</span></span>
   </a>
   </div>
-  <button class="search-trigger" id="search-btn" aria-label="Search all register maps"></button>
+  <form class="search-box" id="search-form" role="search" action="../search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
   <div class="top-actions">
     <button class="btn ghost" id="print-btn" title="Print or save as PDF" aria-haspopup="menu"
             aria-expanded="false"></button>
@@ -32,18 +37,6 @@
 <aside class="side" id="side" aria-label="Register navigation"></aside>
 <div class="backdrop" id="backdrop"></div>
 <main id="main" tabindex="-1"></main>
-<div class="pal-wrap" id="pal" hidden>
-  <div class="pal" role="dialog" aria-modal="true" aria-label="Search all register maps">
-    <div class="pal-in"><span id="pal-icon"></span>
-      <input id="pal-in" placeholder="Search every register map: registers, fields, values…"
-             autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
-             aria-controls="pal-res" aria-label="Search all register maps">
-      <kbd>Esc</kbd></div>
-    <div class="pal-res" id="pal-res" role="listbox"></div>
-    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-      <span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
-  </div>
-</div>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="issues-btn" id="issues-btn" aria-haspopup="dialog" aria-expanded="false"

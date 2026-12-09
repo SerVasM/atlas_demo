@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO_CLOCKS register map</title>
+<meta name="description" content="RegAtlas: register map of DEMO_CLOCKS.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/main.css">
+</head>
+<body data-search="../search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="btn ghost" id="to-index" href="../index.html"
+     title="Back to all register maps">&#8249; <span class="btn-label">All register maps</span></a>
+  <a class="brand" href="#/overview">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">DEMO_CLOCKS</span>
+    <span class="brand-sub">Register map · 1 address block · 7 registers · 20 fields</span></span>
+  </a>
+  </div>
+  <form class="search-box" id="search-form" role="search" action="../search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
+  <div class="top-actions">
+    <button class="btn ghost" id="print-btn" title="Print or save as PDF" aria-haspopup="menu"
+            aria-expanded="false"></button>
+    <button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register navigation"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="issues-btn" id="issues-btn" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="issues-pop" hidden></button>
+<div class="issues-pop" id="issues-pop" role="dialog" aria-label="Address-block overlaps"
+     hidden></div>
+<div class="print-menu" id="print-menu" role="menu" aria-label="Print options" hidden></div>
+<div class="pd-wrap" id="print-dlg" hidden>
+  <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title"></div>
+</div>
+<div id="print-root"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="hatch" width="4" height="4" patternTransform="rotate(45)"
+    patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" style="fill:var(--sunken)"></rect>
+    <line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--line-2)" stroke-width="1.4"></line>
+  </pattern></defs></svg>
+<script id="regmap-summary" type="application/json">{"name":"DEMO_CLOCKS","blocks":1,"registers":7,"fields":20,"anomalies":null,"library":"system","version":"1.1","withheld":[]}</script>
+<script id="regmap-data" type="application/json">{"component":{"id":"DEMO_CLOCKS","vendor":"example.com","library":"system","name":"DEMO_CLOCKS","version":"1.1","memoryMapName":"DEMO_CLOCKS_MAP","addressBlocks":[{"name":"CLK_RST","baseAddress":"0x40000000","baseAddressSource":"source","range":"0x100","width":32,"access":null,"registers":[{"name":"PLL_CFG","description":"PLL output = reference / (PREDIV + 1) x MUL / POSTDIV.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"PREDIV","description":"Reference divider minus one.","bitOffset":0,"bitWidth":4,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"MUL","description":"Feedback multiplier, 8-200. The reset value gives 96 MHz from 12 MHz with POSTDIV 2.","bitOffset":8,"bitWidth":8,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x10"}],"enumeratedValues":[]},{"name":"POSTDIV","description":"Output divider.","bitOffset":16,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[{"name":"DIV_1","description":"","value":"0"},{"name":"DIV_2","description":"","value":"1"},{"name":"DIV_4","description":"","value":"2"},{"name":"DIV_8","description":"","value":"3"}]},{"name":"PLL_EN","description":"Power up the PLL.","bitOffset":31,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":4,"end":7},{"start":18,"end":30}]},{"name":"CLK_SEL","description":"System clock source and the PLL lock flag.","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"SRC","description":"System clock source; switch to PLL only once LOCKED reads 1.","bitOffset":0,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[{"name":"RC_12M","description":"Internal RC oscillator.","value":"0"},{"name":"XTAL","description":"External crystal.","value":"1"},{"name":"PLL","description":"PLL output.","value":"2"}]},{"name":"LOCKED","description":"The PLL has locked.","bitOffset":8,"bitWidth":1,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":2,"end":7},{"start":9,"end":31}]},{"name":"CLK_EN","description":"Peripheral clock gates: 1 = clock running.","addressOffset":"0x10","endOffset":"0x13","size":32,"access":"read-write","fields":[{"name":"UART","description":"DEMO_UART clock.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"GPIO","description":"DEMO_GPIO clock.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"SPI","description":"DEMO_SPI clock.","bitOffset":2,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"TIMER","description":"DEMO_TIMER clock, both channels.","bitOffset":3,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":4,"end":31}]},{"name":"RST_CTRL","description":"Hold peripherals in reset: 1 = held.","addressOffset":"0x14","endOffset":"0x17","size":32,"access":"read-write","fields":[{"name":"UART","description":"Hold DEMO_UART in reset.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"GPIO","description":"Hold DEMO_GPIO in reset.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"SPI","description":"Hold DEMO_SPI in reset.","bitOffset":2,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"TIMER","description":"Hold DEMO_TIMER in reset.","bitOffset":3,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]}],"bitGaps":[{"start":4,"end":31}]},{"name":"RST_CAUSE","description":"Why the chip last reset. Write 1 to a bit to clear it.","addressOffset":"0x18","endOffset":"0x1b","size":32,"access":"read-write","fields":[{"name":"POWER_ON","description":"Power-on reset.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"PIN","description":"External reset pin.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"WATCHDOG","description":"Watchdog timeout.","bitOffset":2,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"SOFTWARE","description":"Software reset request.","bitOffset":3,"bitWidth":1,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":4,"end":31}]},{"name":"KEY","description":"Write 0xC10C to unlock the registers above for one write.","addressOffset":"0xf0","endOffset":"0xf3","size":32,"access":"write-only","fields":[{"name":"KEY","description":"Unlock key; any other value is ignored.","bitOffset":0,"bitWidth":16,"access":"write-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"LOCK","description":"Write 1 to freeze the clock setup until the next reset.","addressOffset":"0xf4","endOffset":"0xf7","size":32,"access":"read-writeOnce","fields":[{"name":"LOCK","description":"Set once; only a reset clears it.","bitOffset":0,"bitWidth":1,"access":"read-writeOnce","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":1,"end":31}]}],"reservedGaps":[{"start":"0x8","end":"0xf"},{"start":"0x1c","end":"0xef"},{"start":"0xf8","end":"0xff"}]}]},"stats":{"addressBlockCount":1,"registerCount":7,"fieldCount":20,"accessBreakdown":{"read-write":17,"read-only":1,"write-only":1,"read-writeOnce":1},"blocks":[{"blockIndex":0,"addressBlock":"CLK_RST","rangeBytes":256,"registerCount":7}],"heaviestRegisters":[{"blockIndex":0,"registerIndex":0,"addressBlock":"CLK_RST","register":"PLL_CFG","fieldCount":4},{"blockIndex":0,"registerIndex":2,"addressBlock":"CLK_RST","register":"CLK_EN","fieldCount":4},{"blockIndex":0,"registerIndex":3,"addressBlock":"CLK_RST","register":"RST_CTRL","fieldCount":4},{"blockIndex":0,"registerIndex":4,"addressBlock":"CLK_RST","register":"RST_CAUSE","fieldCount":4},{"blockIndex":0,"registerIndex":1,"addressBlock":"CLK_RST","register":"CLK_SEL","fieldCount":2},{"blockIndex":0,"registerIndex":5,"addressBlock":"CLK_RST","register":"KEY","fieldCount":1},{"blockIndex":0,"registerIndex":6,"addressBlock":"CLK_RST","register":"LOCK","fieldCount":1}]}}</script>
+<script src="../assets/fuzzy.js"></script>
+<script src="../nav.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/main.js"></script>
+</body>
+</html>

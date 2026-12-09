@@ -1,6 +1,6 @@
 /* Register maps index: same shell as a register map (top bar, sidebar, page top, table).
-   Read-only: folder selection (#/folder), Ctrl+K search across every register map, and the theme
-   are the only controls. Fuzzy matching comes from fuzzy.js, the top bar from shell.js. */
+   Read-only: folder selection (#/folder) and the theme are its only controls; the top bar and
+   its search box come from shell.js. */
 (function () {
   "use strict";
   var SH = window.RegmapShell, esc = SH.esc, icon = SH.icon;
@@ -82,30 +82,8 @@
     var tr = ev.target.closest("tr[data-href]");
     if (tr && !ev.target.closest("a")) { location.href = tr.getAttribute("data-href"); }
   });
-  document.addEventListener("keydown", function (ev) {
-    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
-    if (SH.onKey(ev)) { return; }  // the palette took it
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
-      ev.preventDefault();
-      return SH.palOpen();
-    }
-    if (!typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === "/") {
-      ev.preventDefault();
-      return SH.palOpen();
-    }
-  });
   window.addEventListener("hashchange", render);
-  SH.init({
-    goTo: function () {
-      return [{ k: "Go to", l: "All register maps", s: "", h: "#/" }].concat(GROUPS.map(function (g) {
-        return { k: "Go to", l: g.name, s: g.maps.length + " register maps",
-                 h: "#/" + encodeURIComponent(g.name) };
-      }));
-    },
-    prefix: "",
-    notes: { loading: "Loading the search index…",
-             failed: "search-index.js was not found next to this page - run build.py again." }
-  });
+  SH.init({ prefix: "" });
   side();
   render();
 })();

@@ -98,13 +98,12 @@ code { font-size: 12px; background: var(--sunken); border-radius: 4px; padding: 
   border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--panel);
   cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap;
 }
-.btn, .icon-btn, .nav-item, .tn-link, .tn-leaf, .twisty, .search-trigger, .seg button {
+.btn, .icon-btn, .nav-item, .tn-link, .tn-leaf, .twisty, .search-box, .seg button {
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
     transform 0.1s ease, box-shadow 0.15s ease;
 }
 /* pressed: a small physical push */
 .btn:active, .icon-btn:active, .nav-item:active, .seg button:active { transform: scale(0.97); }
-.search-trigger:active { transform: scale(0.98); }
 .btn:hover { background: var(--hover); }
 .btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
 .btn.ghost:hover { background: var(--hover); color: var(--text); }
@@ -173,16 +172,21 @@ code { font-size: 12px; background: var(--sunken); border-radius: 4px; padding: 
   font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis;
 }
-.search-trigger {
-  display: flex; align-items: center; gap: 8px; width: min(480px, 36vw);
+/* The top bar's search box: a plain GET form, Enter opens search.html?q=... */
+.search-box {
+  display: flex; align-items: center; gap: 8px; width: min(480px, 36vw); margin: 0;
   height: 34px; padding: 0 8px 0 12px; border-radius: var(--r-md); border: 1px solid var(--line-2);
-  background: var(--sunken); color: var(--muted); cursor: pointer; font-size: 13px; flex-shrink: 0;
+  background: var(--sunken); color: var(--muted); font-size: 13px; flex-shrink: 0;
 }
-.search-trigger:hover { border-color: var(--accent); color: var(--text-2); }
-.search-trigger .st-label {
-  flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis;
+.search-box:hover { border-color: var(--accent); }
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+#search-icon { display: inline-flex; }
+.search-box input {
+  flex: 1; min-width: 0; border: none; background: none; outline: none; font: inherit;
+  color: var(--text);
 }
+.search-box input::placeholder { color: var(--muted); }
+.search-box:focus-within kbd { display: none; }
 .top-actions { display: flex; gap: 2px; justify-self: end; }
 
 /* ---------- sidebar ---------- */
@@ -323,7 +327,9 @@ main { grid-area: main; overflow: auto; outline: none; }
   margin: 0; color: var(--text-2); font-size: 13px; display: block; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
-.fields-head { flex-wrap: nowrap; }
+/* The description shrinks first (flex-basis 0, so it never forces a wrap); only when the
+   calculator itself does not fit does it wrap onto its own line, inside the panel. */
+.fields-head { min-height: 51px; }
 .fields-head h2 { flex: 0 0 auto; }
 .fields-head > .muted { flex: 0 0 auto; white-space: nowrap; }
 .fields-head .reg-desc { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--line); padding-left: 12px; }
@@ -412,6 +418,8 @@ details.enums summary:hover { background: var(--accent-soft); }
   color: var(--muted);
 }
 th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* hex columns (offsets, addresses, ranges, reset and current values) line up on the right */
+th.hex, td.hex { text-align: right; }
 
 /* ---------- address map card (Overview) ---------- */
 .head-actions { display: flex; align-items: center; gap: 6px; }
@@ -533,7 +541,7 @@ tr.hl[data-ri] td, tr.hl[data-f] td { background: var(--accent-soft); }
 }
 .addr-row.dense { gap: 0; }
 .addr-lab {
-  flex: 0 1 0; min-width: 2px; overflow: hidden; white-space: nowrap; text-align: center;
+  flex: 0 1 0; min-width: 2px; overflow: hidden; white-space: nowrap; text-align: right;
 }
 .addr-row.dense .addr-lab { min-width: 0; }
 .addr-lab.cut { visibility: hidden; }
@@ -654,51 +662,150 @@ a.an:hover { background: var(--hover); }
 }
 .keys > span:nth-child(odd) { display: flex; gap: 4px; }
 
-/* ---------- search palette ---------- */
-.pal-wrap {
-  position: fixed; inset: 0; z-index: 100; background: var(--scrim);
-  backdrop-filter: blur(2px); display: flex; justify-content: center; align-items: flex-start;
-  padding-top: 12vh;
-}
-.pal {
-  width: min(660px, 94vw); max-height: 70vh; display: flex; flex-direction: column;
-  background: var(--raised); border: 1px solid var(--line-2); border-radius: 14px;
-  box-shadow: var(--shadow-2); overflow: hidden;
-}
-.pal-in {
-  display: flex; align-items: center; gap: 10px; padding: 14px 16px;
-  border-bottom: 1px solid var(--line); color: var(--muted);
-}
-.pal-in input {
-  flex: 1; min-width: 0; border: none; background: none; outline: none; font-size: 16px;
-  color: var(--text);
-}
-.pal-res { overflow-y: auto; padding: 6px; }
-.pal-group {
-  padding: 10px 10px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.06em; color: var(--muted);
-}
-.pal-item {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-md);
-  color: var(--text-2);
-}
-.pal-item .pl {
-  color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pal-item .ps {
-  margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--muted); white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; max-width: 60%;
-}
-.pal-item.on { background: var(--accent-soft); }
-.pal-item.on .pl { color: var(--accent-fg); }
+/* ---------- search results page (search.js) ---------- */
 mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px; }
-.pal-foot {
-  display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 11px;
+/* a field row a search result pointed at (register page, #/reg/b/r/f) */
+tr.pointed td { background: var(--accent-soft); box-shadow: inset 0 0 0 9999px rgba(250, 204, 21, 0.12); }
+/* Results on the left, a rail (filters, recent searches, syntax) on the right. The rail has no
+   scrollbar of its own: it scrolls with the page, and only the Refine card stays pinned (the
+   rail stretches to the results' height so the card can stick all the way down); the cards
+   after it pass beneath it. */
+.s-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
+.s-side { display: flex; flex-direction: column; gap: 14px; }
+.s-side > .s-form { position: sticky; top: 0; z-index: 2; }
+.s-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1); padding: 14px 16px 16px;
+}
+.s-card-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.s-card-head h2 {
+  margin: 0; font-size: 11px; font-weight: 650; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--muted);
+}
+.s-reset {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted);
+  padding: 3px 8px; border-radius: var(--r-sm); border: 0; background: none; cursor: pointer;
+}
+.s-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+details.s-help > summary { list-style: none; cursor: pointer; margin: 0; }
+details.s-help > summary::-webkit-details-marker { display: none; }
+details.s-help > summary .i { color: var(--muted); transition: transform 0.15s ease; }
+details.s-help[open] > summary { margin-bottom: 12px; }
+details.s-help[open] > summary .i { transform: rotate(180deg); }
+details.s-help > summary:hover h2 { color: var(--text); }
+.s-reset:hover { background: var(--hover); color: var(--text); }
+.s-form { display: flex; flex-direction: column; gap: 16px; }
+.s-form > .s-card-head { margin-bottom: -4px; }
+.s-group { display: flex; flex-direction: column; gap: 8px; border: 0; margin: 0; padding: 0; }
+.s-lab { padding: 0; font-size: 12px; font-weight: 600; color: var(--text-2); }
+/* select: native element, own chevron, same height and focus ring as the other inputs */
+.s-select { position: relative; color: var(--muted); }
+.s-select select {
+  appearance: none; -webkit-appearance: none; width: 100%; height: 36px; cursor: pointer;
+  padding: 0 34px 0 12px; border-radius: var(--r-md); border: 1px solid var(--line-2);
+  background: var(--sunken); color: var(--text); font-size: 13px; text-overflow: ellipsis;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.s-select select:hover { border-color: var(--accent); }
+.s-select select:focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.s-select option, .s-select optgroup { background: var(--raised); color: var(--text); }
+.s-select .i { position: absolute; right: 11px; top: 11px; pointer-events: none; }
+/* toggle chips: the native checkbox/radio sits invisibly over the chip */
+.s-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.s-pill { position: relative; display: inline-flex; }
+.s-pill input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
+  cursor: pointer;
+}
+.s-pill span {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px;
+  border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel);
+  color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.s-pill .i { display: none; }
+.s-pill:hover span { border-color: var(--accent); color: var(--text); }
+.s-pill input:checked + span {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent-fg);
+}
+.s-pill input:checked + span .i { display: block; }
+.s-pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.s-pill input:active + span { transform: scale(0.97); }
+/* on/off switches */
+.s-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 13px; color: var(--text-2); cursor: pointer;
+}
+.s-switch input {
+  appearance: none; -webkit-appearance: none; position: relative; flex-shrink: 0; margin: 0;
+  width: 34px; height: 20px; border-radius: 999px; background: var(--line-2); cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.s-switch input::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+.s-switch input:checked { background: var(--accent); }
+.s-switch input:checked::after { transform: translateX(14px); }
+.s-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.s-tabs {
+  display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.s-tabs:empty { display: none; }
+.s-tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 10px; font-size: 13px;
+  color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.s-tab:hover { color: var(--text); }
+.s-tab.none { color: var(--muted); }
+.s-tab.active { color: var(--accent-fg); border-bottom-color: var(--accent); font-weight: 600; }
+.s-list { list-style: none; margin: 0; padding: 0; }
+.s-hit { padding: 12px 4px 14px; border-bottom: 1px solid var(--line); }
+.s-path {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px;
   color: var(--muted);
 }
-.pal-foot span { display: inline-flex; gap: 4px; align-items: center; }
-.pal-empty { padding: 28px; text-align: center; color: var(--muted); }
+.s-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 3px 0; }
+.s-title { font-size: 16px; font-weight: 600; color: var(--accent-fg); overflow-wrap: anywhere; }
+.s-title:hover { text-decoration: underline; }
+.s-desc { margin: 2px 0 6px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+.s-vals { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 12px; }
+.s-vals div { display: flex; gap: 6px; }
+.s-vals dt { color: var(--muted); }
+.s-vals dd { margin: 0; }
+.s-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 16px 0; }
+.s-note {
+  padding: 8px 12px; border-radius: var(--r-md); background: var(--warn-soft); color: var(--warn);
+  font-size: 13px;
+}
+.s-help dl { display: flex; flex-direction: column; gap: 9px; margin: 0; font-size: 12px; }
+.s-help dt code {
+  font-size: 11.5px; padding: 1px 6px; border-radius: var(--r-sm); background: var(--sunken);
+  border: 1px solid var(--line); color: var(--text);
+}
+.s-help dd { margin: 3px 0 0; color: var(--muted); line-height: 1.4; }
+.s-help dd code { font-size: 11.5px; color: var(--text-2); }
+/* recent searches (shell.js keeps the last 10) */
+.s-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.s-recent a {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 0 -8px;
+  border-radius: var(--r-md); font-size: 13px; color: var(--text-2); overflow-wrap: anywhere;
+}
+.s-recent a:hover { background: var(--hover); color: var(--text); }
+.s-recent a.on { color: var(--accent-fg); font-weight: 600; }
+.s-recent .i { flex-shrink: 0; color: var(--muted); }
+.s-empty-note { margin: 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 1100px) {
+  .s-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .s-side { order: -1; }
+  .s-side > .s-form { position: static; }
+}
 
 /* ---------- floating bits ---------- */
 .tip {
@@ -730,12 +837,13 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
     background: var(--scrim);
   }
   .page { padding: 16px; }
-  .brand-sub, .st-label, .search-trigger kbd, .btn-label { display: none; }
+  .brand-sub, .search-box kbd, .btn-label { display: none; }
   #to-index .btn-label { display: none; } /* the arrow alone is enough on small screens */
   .page-top { flex-wrap: wrap; height: auto; }
   .pt-facts { flex-basis: 100%; }
   .pt-facts > div:first-child { margin-left: 0; }
-  .search-trigger { width: auto; }
+  .search-box { width: auto; min-width: 0; }
+  .s-form { gap: 10px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -765,9 +873,16 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
 .adm-result.ok { background: var(--ok-soft); color: var(--ok); }
 .adm-result.bad { background: var(--danger-soft); color: var(--danger); }
 .adm-result pre {
-  margin: 8px 0 0; max-height: 220px; overflow: auto; white-space: pre-wrap;
-  font: 11.5px/1.5 var(--mono); color: var(--text-2);
+  margin: 6px 0 0; max-height: 220px; overflow: auto; white-space: pre-wrap;
+  font: 11.5px/1.5 var(--mono); color: var(--text-2); padding: 8px 10px;
+  border-radius: var(--r-sm); background: var(--panel);
 }
+.adm-summary { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; }
+.adm-summary li { color: var(--text-2); overflow-wrap: anywhere; }
+.adm-summary li.adm-err { color: var(--danger); font-weight: 600; }
+.adm-log { margin-top: 6px; }
+.adm-log summary { cursor: pointer; font-size: 12px; font-weight: 600; width: fit-content; }
+.adm-log summary:hover { text-decoration: underline; }
 
 /* ---------- device tree ---------- */
 .dt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
@@ -876,7 +991,7 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
     --hover: transparent;
   }
   body { display: block; height: auto; overflow: visible; background: #fff; }
-  .top, .side, .backdrop, main, .pal-wrap, .tip, .toast, .issues-btn, .issues-pop,
+  .top, .side, .backdrop, main, .tip, .toast, .issues-btn, .issues-pop,
   .print-menu, .pd-wrap {
     display: none !important;
   }
@@ -910,7 +1025,7 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
   .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 10px; }
   .p-table th, .p-table td { padding: 3px 6px; border-bottom: 1px solid #ddd; text-align: left; }
   .p-table th { position: static; background: #f3f3f1; }
-  .p-table .num { text-align: right; }
+  .p-table .num, .p-table .hex { text-align: right; }
   .p-regs { font-size: 9.5px; }
   .p-blk { break-before: page; }
   .p-blk.p-bits { break-before: auto; }
@@ -921,14 +1036,18 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
 }
 
 
-/* ---------- palette note, anomaly paging ---------- */
-.pal-note { padding: 8px 14px; font-size: 12px; color: var(--muted); background: var(--sunken); }
+/* ---------- anomaly paging ---------- */
 .an-more { display: flex; justify-content: center; padding: 6px 0 0; }
 
 /* ---------- register value box, bit digits, slim diagram ---------- */
-.val-tool { display: inline-flex; align-items: center; gap: 6px; }
+.val-tool {
+  display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center;
+  gap: 6px; max-width: 100%;
+}
+/* the same height as the toggle beside it (.btn.sm), so opening it does not change the
+   header's height */
 .val-box {
-  display: inline-flex; align-items: center; height: 28px; padding: 0 4px 0 8px;
+  display: inline-flex; align-items: center; height: 26px; padding: 0 4px 0 8px;
   border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--sunken);
 }
 .val-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -978,7 +1097,7 @@ mark { background: rgba(250, 204, 21, 0.35); color: inherit; border-radius: 2px;
 .bits-slim .bf-wrap { flex: 1 1 0; min-width: 0; }
 .reg-page .bits-slim { margin-bottom: 12px; }
 .bits-slim .icon-btn { flex-shrink: 0; }
-.panel-head .val-tool { margin-left: auto; flex-shrink: 0; }
+.panel-head .val-tool { margin-left: auto; min-width: 0; }
 
 /* clickable bits under the diagram */
 .bf-svg .bf-bit { fill: transparent; cursor: pointer; }

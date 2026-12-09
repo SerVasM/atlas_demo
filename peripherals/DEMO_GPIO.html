@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO_GPIO register map</title>
+<meta name="description" content="RegAtlas: register map of DEMO_GPIO.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/main.css">
+</head>
+<body data-search="../search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="btn ghost" id="to-index" href="../index.html"
+     title="Back to all register maps">&#8249; <span class="btn-label">All register maps</span></a>
+  <a class="brand" href="#/overview">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">DEMO_GPIO</span>
+    <span class="brand-sub">Register map · 1 address block · 9 registers · 13 fields</span></span>
+  </a>
+  </div>
+  <form class="search-box" id="search-form" role="search" action="../search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
+  <div class="top-actions">
+    <button class="btn ghost" id="print-btn" title="Print or save as PDF" aria-haspopup="menu"
+            aria-expanded="false"></button>
+    <button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register navigation"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="issues-btn" id="issues-btn" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="issues-pop" hidden></button>
+<div class="issues-pop" id="issues-pop" role="dialog" aria-label="Address-block overlaps"
+     hidden></div>
+<div class="print-menu" id="print-menu" role="menu" aria-label="Print options" hidden></div>
+<div class="pd-wrap" id="print-dlg" hidden>
+  <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title"></div>
+</div>
+<div id="print-root"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="hatch" width="4" height="4" patternTransform="rotate(45)"
+    patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" style="fill:var(--sunken)"></rect>
+    <line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--line-2)" stroke-width="1.4"></line>
+  </pattern></defs></svg>
+<script id="regmap-summary" type="application/json">{"name":"DEMO_GPIO","blocks":1,"registers":9,"fields":13,"anomalies":null,"library":"peripherals","version":"1.2","withheld":[]}</script>
+<script id="regmap-data" type="application/json">{"component":{"id":"DEMO_GPIO","vendor":"example.com","library":"peripherals","name":"DEMO_GPIO","version":"1.2","memoryMapName":"DEMO_GPIO_MAP","addressBlocks":[{"name":"GPIO_REGS","baseAddress":"0x40002000","baseAddressSource":"source","range":"0x40","width":32,"access":null,"registers":[{"name":"DIR","description":"Pin direction, one bit per pin: 1 = output.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"DIR","description":"Direction of pins 15:0.","bitOffset":0,"bitWidth":16,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"OUT","description":"Level driven on each output pin.","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"OUT","description":"Output levels of pins 15:0.","bitOffset":0,"bitWidth":16,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"IN","description":"Synchronised level of every pin, inputs and outputs alike.","addressOffset":"0x8","endOffset":"0xb","size":32,"access":"read-only","fields":[{"name":"IN","description":"Levels of pins 15:0, two clocks late.","bitOffset":0,"bitWidth":16,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"SET","description":"Write 1 to drive a pin high, leaving the others as they are.","addressOffset":"0xc","endOffset":"0xf","size":32,"access":"write-only","fields":[{"name":"SET","description":"Pins 15:0 to set; zeros are ignored.","bitOffset":0,"bitWidth":16,"access":"write-only","modifiedWriteValue":"oneToSet","resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"CLR","description":"Write 1 to drive a pin low, leaving the others as they are.","addressOffset":"0x10","endOffset":"0x13","size":32,"access":"write-only","fields":[{"name":"CLR","description":"Pins 15:0 to clear; zeros are ignored.","bitOffset":0,"bitWidth":16,"access":"write-only","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"PULL","description":"Pull resistor of pins 3:0 (the others have none).","addressOffset":"0x14","endOffset":"0x17","size":32,"access":"read-write","fields":[{"name":"PIN0","description":"Pull on pin 0.","bitOffset":0,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[{"name":"NONE","description":"","value":"0"},{"name":"UP","description":"","value":"1"},{"name":"DOWN","description":"","value":"2"}]},{"name":"PIN1","description":"Pull on pin 1.","bitOffset":2,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]},{"name":"PIN2","description":"Pull on pin 2.","bitOffset":4,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"PIN3","description":"Pull on pin 3.","bitOffset":6,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x2"}],"enumeratedValues":[]}],"bitGaps":[{"start":8,"end":31}]},{"name":"IRQ_EN","description":"Pin interrupt enables.","addressOffset":"0x20","endOffset":"0x23","size":32,"access":"read-write","fields":[{"name":"EN","description":"Interrupt enable of pins 15:0.","bitOffset":0,"bitWidth":16,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]},{"name":"IRQ_EDGE","description":"Which edge of pin 0 and pin 1 raises their interrupt.","addressOffset":"0x24","endOffset":"0x27","size":32,"access":"read-write","fields":[{"name":"PIN0","description":"Edge for pin 0.","bitOffset":0,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[{"name":"LEVEL_HIGH","description":"","value":"0"},{"name":"RISING","description":"","value":"1"},{"name":"FALLING","description":"","value":"2"},{"name":"BOTH","description":"","value":"3"}]},{"name":"PIN1","description":"Edge for pin 1, coded as for PIN0.","bitOffset":2,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[]}],"bitGaps":[{"start":4,"end":31}]},{"name":"IRQ_STAT","description":"Pending pin interrupts. Write 1 to a bit to clear it.","addressOffset":"0x28","endOffset":"0x2b","size":32,"access":"read-write","fields":[{"name":"PEND","description":"Pending interrupt of pins 15:0.","bitOffset":0,"bitWidth":16,"access":"read-write","modifiedWriteValue":"oneToClear","resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":16,"end":31}]}],"reservedGaps":[{"start":"0x18","end":"0x1f"},{"start":"0x2c","end":"0x3f"}]}]},"stats":{"addressBlockCount":1,"registerCount":9,"fieldCount":13,"accessBreakdown":{"read-write":10,"read-only":1,"write-only":2},"blocks":[{"blockIndex":0,"addressBlock":"GPIO_REGS","rangeBytes":64,"registerCount":9}],"heaviestRegisters":[{"blockIndex":0,"registerIndex":5,"addressBlock":"GPIO_REGS","register":"PULL","fieldCount":4},{"blockIndex":0,"registerIndex":7,"addressBlock":"GPIO_REGS","register":"IRQ_EDGE","fieldCount":2},{"blockIndex":0,"registerIndex":0,"addressBlock":"GPIO_REGS","register":"DIR","fieldCount":1},{"blockIndex":0,"registerIndex":1,"addressBlock":"GPIO_REGS","register":"OUT","fieldCount":1},{"blockIndex":0,"registerIndex":2,"addressBlock":"GPIO_REGS","register":"IN","fieldCount":1},{"blockIndex":0,"registerIndex":3,"addressBlock":"GPIO_REGS","register":"SET","fieldCount":1},{"blockIndex":0,"registerIndex":4,"addressBlock":"GPIO_REGS","register":"CLR","fieldCount":1},{"blockIndex":0,"registerIndex":6,"addressBlock":"GPIO_REGS","register":"IRQ_EN","fieldCount":1},{"blockIndex":0,"registerIndex":8,"addressBlock":"GPIO_REGS","register":"IRQ_STAT","fieldCount":1}]}}</script>
+<script src="../assets/fuzzy.js"></script>
+<script src="../nav.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/main.js"></script>
+</body>
+</html>

@@ -1,17 +1,14 @@
-/* The shell shared by the register map viewer (main.js) and the index (index.js): icons,
-   the theme button, the sidebar tree of every register map and the Ctrl+K palette that searches
-   every register map. Loaded after fuzzy.js and nav.js and before the page script, which calls
-   init() with what is specific to it:
+/* The shell shared by every page (main.js, index.js, admin.js, search.js): icons, the theme
+   button, the top bar's search box (Enter opens search.html) and the sidebar tree of every
+   register map. Loaded after fuzzy.js and nav.js and before the page script, which calls init()
+   with what is specific to it:
 
-     self             -> this register map ("folder/name"), or nothing on the index
+     self             -> this register map ("folder/name"), or nothing elsewhere
      ownRegs(bi)      -> this register map's registers in block bi: [{ i, n, o, a, hay }]
      selfNav()        -> this register map's nav.js entry, used when nav.js is missing (optional)
      index            -> URL of the index, for a page beside it that is not the index (optional)
-     goTo()           -> palette entries shown before anything is typed
-     own()            -> this page's own entries, ranked ahead of the other register maps (optional)
-     prefix, self     -> href prefix for search-index.js rows, and a register map to leave out
-     notes            -> { loading, failed } lines shown above the results
-     go(hash)         -> how to follow a "#/..." result (default: set location.hash) */
+     prefix           -> the way from this page to the site root ("../" on a register map)
+     onSearch(q)      -> run a search in place instead of opening search.html (search.js only) */
 (function (root) {
   "use strict";
   var FZ = root.RegmapFuzzy;
@@ -56,12 +53,7 @@
   ICONS.chev = ICONS.right;
   var THEME_KEY = "regmap-theme";  // one key for every register map and the index
   var DARK = root.matchMedia("(prefers-color-scheme: dark)");
-  var KIND_CAP = { "Register": 20, "Field": 20, "Enum value": 10, "Block": 6, "Register map": 8 };
-  var KIND_ORDER = ["Go to", "Register map", "Register", "Field", "Enum value", "Block"];
-  var KIND_ICON = { "Go to": "right", "Register map": "overview", "Register": "register",
-                    "Field": "field", "Enum value": "enum", "Block": "block" };
-  var cfg = null, theme = "system", waiting = [];
-  var palResults = [], palIndex = 0, palAll = null, palState = "idle";
+  var cfg = null, theme = "system", waiting = [], idxState = "idle";
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -116,7 +108,7 @@
   // [{ i, n, o, a, hay }] for one block, or null while search-index.js has not loaded.
   function regsOf(rep, bi) {
     if (here(rep)) return cfg.ownRegs(bi);
-    return T.regs && palState !== "failed" ? T.regs[rep + ":" + bi] || [] : null;
+    return T.regs && idxState !== "failed" ? T.regs[rep + ":" + bi] || [] : null;
   }
   function indexRegs() {
     T.regs = {};
@@ -158,7 +150,7 @@
     function regRows(rep, bi) {
       var list = regsOf(rep, bi);
       if (!list) {
-        return '<div class="tree-empty">' + (palState === "failed" ? "Registers unavailable: " +
+        return '<div class="tree-empty">' + (idxState === "failed" ? "Registers unavailable: " +
           "search-index.js not found" : "Loading registers…") + '</div>';
       }
       return ordered(list.filter(match), true).map(function (r) {
@@ -244,6 +236,9 @@
       });
       if (path.b != null || (entry && entry[2].length === 1)) {
         T.open["b:" + rep + ":" + (path.b != null ? path.b : 0)] = true;
+        // Another register map's block (the search page's scope): its registers come from
+        // search-index.js, as when its block is opened by hand.
+        if (!here(rep) && !T.regs) loadAll(function () { indexRegs(); renderTree(); });
       }
     }
     renderTree();
@@ -251,45 +246,28 @@
     if (cur) cur.scrollIntoView({ block: "nearest" });
   }
 
-  // ---------- Ctrl+K: search every register map ----------
-  // The other register maps' rows come from search-index.js, a plain script loaded the first time
-  // the palette opens (a script tag works from file://, fetch does not).
-  function expand(rows) {
-    var out = [], seen = {};
-    rows.forEach(function (w) {
-      var rep = w[0], page = cfg.prefix + rep.split("/").map(encodeURIComponent).join("/") +
-        ".html";
-      if (rep === cfg.self) return;
-      if (!seen[rep]) {
-        seen[rep] = true;
-        out.push({ k: "Register map", l: rep.split("/").pop(), s: w[1], h: page,
-                   t: (rep + " " + w[1]).toLowerCase() });
-      }
-      var h = page + "#/reg/" + w[2] + "/" + w[3], where = rep.split("/").pop() + " · ";
-      out.push({ k: "Register", l: w[4], s: where + w[5] + " · " + w[6], h: h,
-                 t: (w[4] + " " + w[5] + " " + w[6]).toLowerCase() });
-      w[7].forEach(function (f) {
-        out.push({ k: "Field", l: f[0], s: where + w[4], h: h, t: f[0].toLowerCase() });
-        if (f[1]) {
-          f[1].split("|").forEach(function (e) {
-            out.push({ k: "Enum value", l: e, s: where + w[4] + "." + f[0], h: h,
-                       t: e.toLowerCase() });
-          });
-        }
-      });
-    });
-    return out;
-  }
-  // Loads search-index.js once; `done` (optional) runs when it has loaded or failed.
+  // The other register maps' registers come from search-index.js, a plain script loaded the
+  // first time one of their blocks is opened (a script tag works from file://, fetch does not).
+  // `done` (optional) runs when it has loaded or failed.
+  // A failed load is tried once more before the tree says the registers are unavailable.
+  // ponytail: one retry; a real outage still shows "unavailable" until the page is reloaded.
   function loadAll(done) {
     if (done) waiting.push(done);
-    if (palState === "loading") return;
-    if (palState !== "idle") return flush();
-    palState = "loading";
+    if (idxState === "loading") return;
+    if (idxState !== "idle") return flush();
+    idxState = "loading";
+    loadScript(1);
+  }
+  function loadScript(retries) {
     var s = document.createElement("script");
     s.src = document.body.getAttribute("data-search");
-    s.onload = function () { palAll = expand(root.REGMAP_SEARCH || []); palState = "ready"; refresh(); };
-    s.onerror = function () { palState = "failed"; refresh(); };
+    s.onload = function () { idxState = "ready"; flush(); };
+    s.onerror = function () {
+      s.remove();
+      if (retries) { loadScript(retries - 1); return; }
+      idxState = "failed";
+      flush();
+    };
     document.head.appendChild(s);
   }
   function flush() {
@@ -297,133 +275,73 @@
     waiting = [];
     w.forEach(function (f) { f(); });
   }
-  function refresh() {
-    flush();
-    if (!$("pal").hidden) palUpdate($("pal-in").value);
+  // ---------- the top bar's search box ----------
+  // A plain form: typing does nothing, Enter opens search.html?q=... (search.js) like any link,
+  // so Back returns to the results. The search page can widen the request with its filters.
+  // The last HISTORY_MAX searches, newest first, in localStorage (shared by every page); the
+  // box suggests them through its datalist.
+  var HISTORY_KEY = "regatlas-search-history", HISTORY_MAX = 10;
+  function recent() {
+    try {
+      var list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      return Array.isArray(list) ? list.slice(0, HISTORY_MAX) : [];
+    } catch (e) { return []; }  // file:// may block storage; bad JSON starts over
   }
-  // Fuzzy rank: better token matches first, then shorter labels; each kind is capped so one
-  // big category cannot crowd the others out. This page's own hits sort ahead of the rest.
-  function rankInto(list, tk, own, hits) {
-    var typo = tk.join("").length >= 4;
-    list.forEach(function (e) {
-      var sc = FZ.score(tk, e.t, typo);
-      if (sc >= 0) hits.push({ e: e, score: (own ? 0 : 100000) + sc * 1000 + e.l.length });
-    });
-  }
-  function search(text) {
-    var tk = FZ.query(text), hits = [], used = {}, out = [];
-    if (!tk.length) return cfg.goTo();
-    loadAll();
-    if (cfg.own) rankInto(cfg.own(), tk, true, hits);
-    if (palAll) rankInto(palAll, tk, false, hits);
-    hits.sort(function (a, c) { return a.score - c.score; });
-    hits.forEach(function (x) {
-      used[x.e.k] = (used[x.e.k] || 0) + 1;
-      if (used[x.e.k] <= KIND_CAP[x.e.k]) out.push(x.e);
-    });
-    return out.sort(function (a, c) { return KIND_ORDER.indexOf(a.k) - KIND_ORDER.indexOf(c.k); });
-  }
-  // Highlight the characters that matched: whole runs for substrings, single letters for a
-  // subsequence match such as "tldbg" in "TLDebug".
-  function mark(label, tk) {
-    var spans = tk.length ? FZ.marks(tk, label) : [], out = "", at = 0;
-    if (!spans.length) return esc(label);
-    spans.forEach(function (m) {
-      out += esc(label.slice(at, m[0])) + "<mark>" + esc(label.slice(m[0], m[1])) + "</mark>";
-      at = m[1];
-    });
-    return out + esc(label.slice(at));
-  }
-  function palRender() {
-    var box = $("pal-res"), text = $("pal-in").value, tk = FZ.query(text);
-    var note = palState === "failed" ? cfg.notes.failed
-      : palState === "loading" && tk.length ? cfg.notes.loading : "";
-    var noteHtml = note ? '<div class="pal-note">' + esc(note) + '</div>' : "";
-    if (!palResults.length) {
-      // Without own rows, an empty list while loading only means "not yet".
-      box.innerHTML = noteHtml + (tk.length && (cfg.own || palState !== "loading")
-        ? '<div class="pal-empty">Nothing matches “' + esc(text.trim()) + '” in any register map.</div>'
-        : "");
-      return;
-    }
-    var last = null;
-    box.innerHTML = noteHtml + palResults.map(function (e, i) {
-      var head = e.k !== last ? '<div class="pal-group">' + e.k + '</div>' : "";
-      last = e.k;
-      return head + '<a class="pal-item' + (i === palIndex ? " on" : "") + '" id="pi-' + i +
-        '" role="option" aria-selected="' + (i === palIndex) + '" href="' + esc(e.h) + '">' +
-        icon(KIND_ICON[e.k], 15) + '<span class="pl">' + mark(e.l, tk) +
-        '</span><span class="ps">' + mark(e.s, tk) + '</span></a>';
+  function saveHistory(list) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); }
+    catch (e) { /* file:// may block storage */ }
+    $("search-hist").innerHTML = list.map(function (q) {
+      return '<option value="' + esc(q) + '"></option>';
     }).join("");
-    $("pal-in").setAttribute("aria-activedescendant", "pi-" + palIndex);
-    $("pi-" + palIndex).scrollIntoView({ block: "nearest" });
   }
-  function palUpdate(q) {
-    palResults = search(q);
-    palIndex = Math.min(palIndex, Math.max(0, palResults.length - 1));
-    palRender();
+  function remember(q) {
+    saveHistory([q].concat(recent().filter(function (x) { return x !== q; })));
   }
-  function palOpen() {
-    $("pal").hidden = false;
-    $("pal-in").value = "";
-    palIndex = 0;
-    palUpdate("");
-    loadAll();
-    $("pal-in").focus();
+  function forget() { saveHistory([]); }
+  function focusSearch() {
+    var box = $("search-in");
+    box.focus();
+    box.select();
   }
-  function palClose() {
-    $("pal").hidden = true;
-    var tip = $("tip");  // the register map's hover card; the index has none
-    if (tip) tip.style.display = "none";
-  }
-  function palMove(d) {
-    palIndex = Math.max(0, Math.min(palResults.length - 1, palIndex + d));
-    palRender();
-  }
-
-  // The page's keydown calls this first; true means the key belonged to the palette.
-  function onKey(ev) {
-    if (!$("pal").hidden) {
-      if (ev.key === "Escape") { ev.preventDefault(); palClose(); }
-      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+  function initSearch() {
+    $("search-icon").innerHTML = icon("search", 15);
+    var list = document.createElement("datalist");
+    list.id = "search-hist";
+    $("search-form").appendChild(list);
+    $("search-in").setAttribute("list", "search-hist");
+    saveHistory(recent());
+    $("search-form").addEventListener("submit", function (ev) {
+      var q = $("search-in").value.trim();
+      if (!q) { ev.preventDefault(); return; }
+      remember(q);
+      if (cfg.onSearch) { ev.preventDefault(); cfg.onSearch(q); }
+    });
+    // Ctrl+K anywhere, or "/" when not typing, puts the cursor in the box.
+    document.addEventListener("keydown", function (ev) {
+      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+      var ctrlK = (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k";
+      if (ctrlK || (!typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === "/")) {
         ev.preventDefault();
-        palMove(ev.key === "ArrowDown" ? 1 : -1);
+        focusSearch();
       }
-      if (ev.key === "Enter" && palResults[palIndex]) {
-        ev.preventDefault();
-        palClose();
-        var dest = palResults[palIndex].h;
-        // "#/..." stays on this page; anything else is another page.
-        if (dest.charAt(0) === "#") cfg.go(dest); else location.href = dest;
-      }
-      return true;
-    }
-    return false;
+    });
   }
 
   function init(c) {
     cfg = c;
-    cfg.go = cfg.go || function (h) { location.hash = h; };
     try { theme = localStorage.getItem(THEME_KEY) || "system"; } catch (e) { /* ignore */ }
     applyTheme(theme);
     DARK.addEventListener("change", function () { if (theme === "system") applyTheme(theme); });
     $("menu-btn").innerHTML = icon("menu", 18);
-    $("pal-icon").innerHTML = icon("search", 18);
-    $("search-btn").innerHTML = icon("search", 15) +
-      '<span class="st-label">Search every register map…</span><kbd>Ctrl K</kbd>';
+    initSearch();
     $("theme-btn").addEventListener("click", function () {
       applyTheme({ system: "light", light: "dark", dark: "system" }[theme]);
     });
-    $("search-btn").addEventListener("click", palOpen);
     $("menu-btn").addEventListener("click", function () {
       document.body.classList.toggle("nav-open");
     });
     $("backdrop").addEventListener("click", function () {
       document.body.classList.remove("nav-open");
-    });
-    // A click on the backdrop or on a result closes the palette (the link itself navigates).
-    $("pal").addEventListener("click", function (ev) {
-      if (ev.target === $("pal") || ev.target.closest(".pal-item")) palClose();
     });
     try { T.sort = localStorage.getItem(SORT_KEY) === "name" ? "name" : "address"; }
     catch (e) { /* ignore */ }
@@ -433,12 +351,11 @@
       if (t && t.dataset.tnSort) setSort(T.sort === "name" ? "address" : "name");
     });
     document.addEventListener("input", function (ev) {
-      var t = ev.target;
-      if (t.id === "pal-in") { palIndex = 0; palUpdate(t.value); }
-      if (t.id === "side-filter") { T.filter = t.value; renderTree(); }
+      if (ev.target.id === "side-filter") { T.filter = ev.target.value; renderTree(); }
     });
   }
 
-  root.RegmapShell = { esc: esc, icon: icon, init: init, palOpen: palOpen, onKey: onKey,
-                       treeShell: treeShell, treeSync: treeSync };
+  root.RegmapShell = { esc: esc, icon: icon, init: init, focusSearch: focusSearch,
+                       treeShell: treeShell, treeSync: treeSync, recent: recent,
+                       remember: remember, forget: forget };
 })(window);

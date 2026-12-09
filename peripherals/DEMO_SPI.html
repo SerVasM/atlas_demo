@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMO_SPI register map</title>
+<meta name="description" content="RegAtlas: register map of DEMO_SPI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a56c6'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='6' width='8' height='4'/%3E%3Crect x='15' y='6' width='4' height='4'/%3E%3Crect x='5' y='14' width='14' height='4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var m=localStorage.getItem("regmap-theme"),d=m==="dark"||(m!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/main.css">
+</head>
+<body data-search="../search-index.js">
+<button class="skip" type="button"
+        onclick="document.getElementById('main').focus()">Skip to content</button>
+<header class="top">
+  <div class="top-left">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation"></button>
+  <a class="btn ghost" id="to-index" href="../index.html"
+     title="Back to all register maps">&#8249; <span class="btn-label">All register maps</span></a>
+  <a class="brand" href="#/overview">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="brand-text"><span class="brand-name">DEMO_SPI</span>
+    <span class="brand-sub">Register map · 1 address block · 5 registers · 13 fields</span></span>
+  </a>
+  </div>
+  <form class="search-box" id="search-form" role="search" action="../search.html"
+        method="get"><span id="search-icon" aria-hidden="true"></span>
+    <input id="search-in" name="q" type="search" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="Search every register map"
+           placeholder="Search every register map, press Enter"><kbd>Ctrl K</kbd>
+  </form>
+  <div class="top-actions">
+    <button class="btn ghost" id="print-btn" title="Print or save as PDF" aria-haspopup="menu"
+            aria-expanded="false"></button>
+    <button class="btn ghost" id="theme-btn"></button></div>
+</header>
+<aside class="side" id="side" aria-label="Register navigation"></aside>
+<div class="backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="issues-btn" id="issues-btn" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="issues-pop" hidden></button>
+<div class="issues-pop" id="issues-pop" role="dialog" aria-label="Address-block overlaps"
+     hidden></div>
+<div class="print-menu" id="print-menu" role="menu" aria-label="Print options" hidden></div>
+<div class="pd-wrap" id="print-dlg" hidden>
+  <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title"></div>
+</div>
+<div id="print-root"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="hatch" width="4" height="4" patternTransform="rotate(45)"
+    patternUnits="userSpaceOnUse">
+    <rect width="4" height="4" style="fill:var(--sunken)"></rect>
+    <line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--line-2)" stroke-width="1.4"></line>
+  </pattern></defs></svg>
+<script id="regmap-summary" type="application/json">{"name":"DEMO_SPI","blocks":1,"registers":5,"fields":13,"anomalies":null,"library":"peripherals","version":"2.0","withheld":[]}</script>
+<script id="regmap-data" type="application/json">{"component":{"id":"DEMO_SPI","vendor":"example.com","library":"peripherals","name":"DEMO_SPI","version":"2.0","memoryMapName":"DEMO_SPI_MAP","addressBlocks":[{"name":"SPI_REGS","baseAddress":"0x40003000","baseAddressSource":"source","range":"0x20","width":32,"access":null,"registers":[{"name":"CTRL","description":"Enable, role, SPI mode and frame size.","addressOffset":"0x0","endOffset":"0x3","size":32,"access":"read-write","fields":[{"name":"EN","description":"Controller enable.","bitOffset":0,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"ROLE","description":"Who drives the clock.","bitOffset":1,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x1"}],"enumeratedValues":[{"name":"TARGET","description":"","value":"0"},{"name":"CONTROLLER","description":"","value":"1"}]},{"name":"CPHA","description":"Clock phase: sample on the first (0) or second (1) edge.","bitOffset":2,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"CPOL","description":"Clock level when idle.","bitOffset":3,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[{"name":"IDLE_LOW","description":"","value":"0"},{"name":"IDLE_HIGH","description":"","value":"1"}]},{"name":"LSB_FIRST","description":"Send the least significant bit first.","bitOffset":4,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"FRAME","description":"Bits per frame.","bitOffset":8,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[{"name":"BITS_8","description":"","value":"0"},{"name":"BITS_16","description":"","value":"1"},{"name":"BITS_32","description":"","value":"2"}]}],"bitGaps":[{"start":5,"end":7},{"start":10,"end":31}]},{"name":"CLKDIV","description":"Serial clock = peripheral clock / (2 x (DIV + 1)).","addressOffset":"0x4","endOffset":"0x7","size":32,"access":"read-write","fields":[{"name":"DIV","description":"Divider; the reset value gives 1 MHz from 48 MHz.","bitOffset":0,"bitWidth":12,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x17"}],"enumeratedValues":[]}],"bitGaps":[{"start":12,"end":31}]},{"name":"CS","description":"Chip select lines, active low.","addressOffset":"0x8","endOffset":"0xb","size":32,"access":"read-write","fields":[{"name":"SEL","description":"Which target the next transfer addresses.","bitOffset":0,"bitWidth":2,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"HOLD","description":"Keep chip select asserted between frames.","bitOffset":4,"bitWidth":1,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":2,"end":3},{"start":5,"end":31}]},{"name":"STATUS","description":"Transfer and FIFO status.","addressOffset":"0xc","endOffset":"0xf","size":32,"access":"read-only","fields":[{"name":"BUSY","description":"A frame is being shifted.","bitOffset":0,"bitWidth":1,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]},{"name":"TXFREE","description":"Free entries in the transmit FIFO (0-8).","bitOffset":4,"bitWidth":4,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0x8"}],"enumeratedValues":[]},{"name":"RXUSED","description":"Frames waiting in the receive FIFO (0-8).","bitOffset":8,"bitWidth":4,"access":"read-only","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[{"start":1,"end":3},{"start":12,"end":31}]},{"name":"DATA","description":"Write to queue a frame; read to take the oldest received one.","addressOffset":"0x10","endOffset":"0x13","size":32,"access":"read-write","fields":[{"name":"DATA","description":"Frame data, right aligned for 8- and 16-bit frames.","bitOffset":0,"bitWidth":32,"access":"read-write","modifiedWriteValue":null,"resets":[{"value":"0x0"}],"enumeratedValues":[]}],"bitGaps":[]}],"reservedGaps":[{"start":"0x14","end":"0x1f"}]}]},"stats":{"addressBlockCount":1,"registerCount":5,"fieldCount":13,"accessBreakdown":{"read-write":10,"read-only":3},"blocks":[{"blockIndex":0,"addressBlock":"SPI_REGS","rangeBytes":32,"registerCount":5}],"heaviestRegisters":[{"blockIndex":0,"registerIndex":0,"addressBlock":"SPI_REGS","register":"CTRL","fieldCount":6},{"blockIndex":0,"registerIndex":3,"addressBlock":"SPI_REGS","register":"STATUS","fieldCount":3},{"blockIndex":0,"registerIndex":2,"addressBlock":"SPI_REGS","register":"CS","fieldCount":2},{"blockIndex":0,"registerIndex":1,"addressBlock":"SPI_REGS","register":"CLKDIV","fieldCount":1},{"blockIndex":0,"registerIndex":4,"addressBlock":"SPI_REGS","register":"DATA","fieldCount":1}]}}</script>
+<script src="../assets/fuzzy.js"></script>
+<script src="../nav.js"></script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/main.js"></script>
+</body>
+</html>

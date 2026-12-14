@@ -74,7 +74,7 @@
     var dark = mode === "dark" || (mode === "system" && DARK.matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     $("theme-btn").innerHTML = icon(mode === "system" ? "monitor" : mode === "light" ? "sun"
-      : "moon", 16) + '<span class="btn-label">' + (mode === "system" ? "Auto"
+      : "moon", 20) + '<span class="btn-label">' + (mode === "system" ? "Auto"
       : mode === "light" ? "Light" : "Dark") + '</span>';
     $("theme-btn").title = "Theme: " + mode + " - click to change";
   }
@@ -217,9 +217,9 @@
   function treeShell(filter) {
     return '<div class="side-label">Register maps<button class="side-sort" id="side-sort" ' +
       'data-tn-sort="1" title="Order blocks and registers by address or by name">Sort: ' +
-      T.sort + '</button></div>' + (filter ? '<label class="filter-box">' + icon("filter", 14) +
+      T.sort + '</button></div>' + (filter ? '<label class="filter-box">' + icon("search", 18) +
       '<input id="side-filter" type="search" placeholder="' + filter + '" autocomplete="off" ' +
-      'spellcheck="false" aria-label="' + filter + '"></label>' : "") +
+      'spellcheck="false" aria-label="Filter the registers in the tree"></label>' : "") +
       '<div class="tree" id="tree"></div>';
   }
   // Called by the page on every navigation with { f } (index) or { rep, b, r } (register map):
@@ -304,7 +304,7 @@
     box.select();
   }
   function initSearch() {
-    $("search-icon").innerHTML = icon("search", 15);
+    $("search-icon").innerHTML = icon("search", 20);
     var list = document.createElement("datalist");
     list.id = "search-hist";
     $("search-form").appendChild(list);

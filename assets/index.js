@@ -43,7 +43,7 @@
     // A single-block register map has nothing to choose on its Overview, so open that block directly.
     var href = e.href + (e.blocks === 1 ? "#/block/0" : "");
     return '<tr data-href="' + esc(href) + '"><td><a class="reg-link" href="' + esc(href) +
-      '">' + esc(e.file) + '</a></td><td class="muted clip" title="' + esc(e.name) + '">' +
+      '">' + esc(e.file) + '</a></td><td class="clip" title="' + esc(e.name) + '">' +
       esc(e.name) + "</td><td>" + esc(x.g) +
       '</td><td class="num">' + e.blocks.toLocaleString() + '</td><td class="num">' +
       e.registers.toLocaleString() + '</td><td class="num">' + e.fields.toLocaleString() +

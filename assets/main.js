@@ -5,7 +5,7 @@
   var DATA = JSON.parse(document.getElementById("regmap-data").textContent);
   var C = DATA.component, BLOCKS = C.addressBlocks, ANOM = DATA.anomalies || [], STATS = DATA.stats;
   // Series colors for address blocks; each carries white text at >= 4.5:1 contrast.
-  var PALETTE = ["#2a56c6", "#c2410c", "#0b7a53", "#7a55b0", "#be185d", "#0e7490",
+  var PALETTE = ["#205be3", "#cc4a07", "#18864a", "#7a55b0", "#be185d", "#0e7490",
                  "#a16207", "#4d7c0f"];
   var ACC = { "read-write": ["RW", "var(--acc-rw)"], "read-only": ["RO", "var(--acc-ro)"],
               "write-only": ["WO", "var(--acc-wo)"] };
@@ -24,7 +24,7 @@
     view: "overview", b: 0, r: null, filter: "", sortKey: "addressOffset", sortDir: 1,
     anomType: "all", anomLimit: 100, routeKey: "", dtBase: "",
     value: null, valueText: "", bitsMode: "normal", vals: {}, regsMode: "normal",
-    mapMode: "normal", mapOnlyBad: false, calcOpen: true
+    mapMode: "normal", mapOnlyBad: false
   };
 
   // ---------- storage (may be blocked on file:// - always optional) ----------
@@ -61,7 +61,12 @@
   }
   function hrefReg(b, r) { return "#/reg/" + b + "/" + r; }
   function hrefBlock(b) { return "#/block/" + b; }
-  function accFill(a) { return (ACC[a] || [0, "var(--acc-na)"])[1]; }
+  // Bit cells and register segments use the bright fills (no white text on them); the access
+  // badges keep the darker colours that carry white text.
+  function accFill(a) {
+    return "var(--bit-" + ({ "read-write": "rw", "read-only": "ro", "write-only": "wo" }[a] ||
+      "na") + ")";
+  }
   // Registers and fields the external site leaves out carry `internal` (the reason), only in
   // internal builds.
   function internalChip(item) {
@@ -90,12 +95,13 @@
   // they share one anatomy, top to bottom: header (title, status chip, tools), caption,
   // track, axis (always below the track), legend. Each renderer only fills the slots.
   function vizPanel(o) {
+    var foot = o.collapsed ? "" : scaleNote(o.scale) + legend(o.legend || []);
     return '<section class="panel viz ' + (o.cls || "") + '"' + (o.id ? ' id="' + o.id + '"' : "") +
       '><div class="panel-head viz-head"><h2>' + o.title + '</h2>' + (o.status || "") +
       '<span class="viz-tools">' + (o.tools || "") + '</span></div>' +
-      '<div class="viz-body"><div class="viz-top"><div class="viz-caption">' + o.caption +
-      '</div>' + (o.collapsed ? "" : legend(o.legend || [])) + '</div>' + (o.collapsed ? "" :
-      (o.track || "") + (o.axis || "") + scaleNote(o.scale)) + '</div></section>';
+      '<div class="viz-body">' + (o.caption ? '<div class="viz-caption">' + o.caption + '</div>'
+      : "") + (o.collapsed ? "" : (o.track || "") + (o.axis || "")) +
+      (foot ? '<div class="viz-foot">' + foot + '</div>' : "") + '</div></section>';
   }
   // good | warn | bad | neutral. `attrs` turns it into a button (e.g. to open a popover).
   function statusChip(kind, text, attrs, id) {
@@ -360,8 +366,9 @@
         '<span class="nav-label">' + p[1] + '</span>' + cnt + '</a>';
     }).join("");
     document.getElementById("side").innerHTML =
-      '<nav class="side-pages" aria-label="Pages">' + pages + '</nav>' +
-      SH.treeShell("Filter this register map") +
+      '<nav class="side-pages" aria-label="Pages"><a class="nav-item side-back" id="to-index" ' +
+      'href="../index.html">' + icon("left", 18) + '<span class="nav-label">All register maps' +
+      '</span></a>' + pages + '</nav>' + SH.treeShell("Search...") +
       '<div class="side-foot"><a class="nav-item" id="nav-guide" href="#/guide">' +
       icon("help", 16) + '<span class="nav-label">Guide &amp; shortcuts</span><kbd>?</kbd>' +
       '</a></div>';
@@ -505,11 +512,11 @@
   function bitfieldSvg(r, width, val, slim, edit) {
     var BITS = r.size || 32, segs = segments(r);
     var W = width ? Math.max(14, width / BITS) : 26;
-    var barY = 2, barH = 28;  // the same height as the Register layout bar (.addr-bar)
+    var barY = 2, barH = 36;  // the same height as the Register layout bar (.addr-bar)
     // Rows under the bar, top to bottom: the 0/1 digits (only with a value), then the bit
     // numbers. The slim bar has neither.
-    var digY = barY + barH + 12, showDig = !slim && !!val;
-    var numY = slim ? 0 : (showDig ? digY + 15 : barY + barH + 13);
+    var digY = barY + barH + 15, showDig = !slim && !!val;
+    var numY = slim ? 0 : (showDig ? digY + 18 : barY + barH + 15);
     var digits = "";
     if (showDig) {
       for (var bi = BITS - 1; bi >= 0; bi--) {
@@ -518,7 +525,7 @@
           (val[bi] ? " one" : "") + '">' + (val[bi] ? 1 : 0) + '</text>';
         if (edit) {
           digits += '<rect class="bf-bit" data-bit="' + bi + '" role="button" tabindex="0" ' +
-            'x="' + (cxd - W / 2) + '" y="' + (digY - 13) + '" width="' + W + '" height="18" ' +
+            'x="' + (cxd - W / 2) + '" y="' + (digY - 14) + '" width="' + W + '" height="19" ' +
             'aria-label="Bit ' + bi + ' is ' + (val[bi] ? 1 : 0) + ', flip it"></rect>';
         }
       }
@@ -536,7 +543,7 @@
       // Field names are not drawn (hover or the Fields table name them): only "Reserved" gaps
       // and, on the slim bar with a value typed, each field's value.
       var text = s.f ? (slim && fv ? fv.hex : "") : "Reserved";
-      if (text && w > text.length * 6.6 + 10) {
+      if (text && w > text.length * 7.2 + 10) {
         label = '<text x="' + cx + '" y="' + (barY + barH / 2 + 4) + '" text-anchor="middle" ' +
           'class="bf-in' + (s.f ? "" : " rsv") + '">' + esc(text) + '</text>';
       }
@@ -547,7 +554,7 @@
       return '<g data-seg="' + si + '"' + (s.f ? ' data-f="' + s.i + '"' : "") +
         ' class="' + (past ? "bf-past " : "") + (zero ? "bf-zero" : "") + '">' +
         '<rect class="bf-rect' + (s.f ? "" : " rsv") + '" x="' + (x + l) + '" y="' + barY +
-        '" width="' + (w - l - rt) + '" height="' + barH + '" rx="5" style="fill:' +
+        '" width="' + (w - l - rt) + '" height="' + barH + '" rx="6" style="fill:' +
         (s.f ? accFill(s.f.access) : "url(#hatch)") + '"></rect>' +
         (past ? '<rect class="bf-cut" x="' + x + '" y="' + barY + '" width="4" height="' + barH +
           '"></rect>' : "") + label +
@@ -569,8 +576,8 @@
     var host = document.getElementById("bf");
     if (!host || S.view !== "reg") return;
     var r = BLOCKS[S.b].registers[S.r];
-    // The track has 2px padding each side, like the other two tracks.
-    host.innerHTML = bitfieldSvg(r, host.clientWidth - 4, curValue(), S.bitsMode === "min",
+    // The track has 4px padding each side, like the other two tracks.
+    host.innerHTML = bitfieldSvg(r, host.clientWidth - 8, curValue(), S.bitsMode === "min",
       true);
     hlField = null;
     updateScale();
@@ -621,57 +628,50 @@
         (hit ? '<span class="chip en-chip" title="Matches this enumerated value">' +
           esc(hit.name) + '</span> ' : "") + '<span class="mono' +
         (fv.num === 0 ? " zero" : "") + '">' + esc(fv.hex) + '</span></td>' : "";
-      return '<tr data-f="' + x.i + '"><td class="mono nowrap">' + bitRange(f.bitOffset,
-        f.bitWidth) + (past ? '<div><span class="chip bad past-chip" title="Declared ' +
+      return '<tr data-f="' + x.i + '"><td class="f-name">' + esc(f.name) + internalChip(f) +
+        (f.modifiedWriteValue ? ' <span class="chip" title="Write semantics">' +
+          esc(f.modifiedWriteValue) + '</span>' : "") +
+        '</td><td class="mono nowrap hex f-bits">' + bitRange(f.bitOffset, f.bitWidth) +
+        (past ? '<div><span class="chip bad past-chip" title="Declared ' +
           'beyond the register’s ' + BITS + ' bits - check the source XML">' +
           icon("warning", 11) + 'past bit ' + (BITS - 1) + '</span></div>' : "") +
-        '</td><td class="f-name">' + esc(f.name) + internalChip(f) + (f.modifiedWriteValue
-          ? ' <span class="chip" title="Write semantics">' + esc(f.modifiedWriteValue)
-            + '</span>' : "") +
-        '</td><td>' + accChip(f.access) + '</td><td class="nowrap hex">' + (reset
+        '</td><td class="nowrap hex">' + (reset
           ? (interactive ? copyable(reset) : '<span class="mono">' + esc(reset) + '</span>')
           : '<span class="muted">—</span>') + '</td>' + valCell +
+        '<td class="f-acc">' + accChip(f.access) + '</td>' +
         '<td class="desc">' + fieldDesc(f.description, interactive) + fieldMeta(f, enums,
           interactive) + '</td></tr>';
     }).join("");
-    return '<table class="ftable"><thead><tr><th>Bits</th><th>Field</th><th>Access</th>' +
+    return '<table class="ftable"><thead><tr><th>Field</th><th class="hex">Bits</th>' +
       '<th class="hex">Reset</th>' + (val ? '<th class="hex">Value</th>' : "") +
-      '<th>Description</th></tr></thead>' +
+      '<th>Access</th><th>Description</th></tr></thead>' +
       '<tbody>' + (body || '<tr><td colspan="6" class="muted">This register declares no fields.' +
       '</td></tr>') + '</tbody></table>';
   }
-  // The Value box and its Reset button, in the Fields panel header: the value belongs to the
-  // whole register (diagram and table), not to the diagram. The box keeps what was typed
-  // (S.valueText) when the page repaints.
-  // The calculator is one toggle button; the input, Reset and a one-line hint exist only while
-  // it is open (S.calcOpen, remembered per register map). Values show either way.
-  function calcToggle() {
-    return '<button class="btn sm calc-btn" data-calc="1" aria-expanded="' + S.calcOpen +
-      '" title="Show or hide the value calculator">Value calculator' +
-      // The calculator opens to the button's left: open, the arrow points at it.
-      icon(S.calcOpen ? "left" : "right", 14) + '</button>';
-  }
-  // The register page's calculator: error line, hint, the hex input, Reset, and the toggle.
-  // Only register pages have one; block pages show the values it sets. The box holds the
-  // value itself (typed, else reset), ready to edit; emptied, it still means the reset value.
-  // `o` = { id, msgId, attr (for the data-*-reset button), label, hint, placeholder,
-  // resetTitle, text, parsed }.
+  // The register page's calculator, in the Fields panel header (the value belongs to the whole
+  // register - diagram and table): "Value calculator", the hex input with its reset button
+  // inside, and the hint under it (the error replaces the hint). Always shown; block pages show
+  // the values it sets. The box holds the value itself (typed, else reset), ready to edit;
+  // emptied, it still means the reset value, and it keeps what was typed (S.valueText) when the
+  // page repaints. `o` = { id, msgId, attr (for the data-*-reset button), label, hint,
+  // placeholder, resetTitle, text, parsed }.
   function valueTools(o) {
     var bad = o.parsed && !o.parsed.ok;
-    if (!S.calcOpen) return '<span class="val-tool">' + calcToggle() + '</span>';
-    return '<span class="val-tool"><span class="val-msg" id="' + o.msgId + '" role="alert">' +
-      (bad ? esc(o.parsed.msg) : "") + '</span><span class="val-hint">' + o.hint + '</span>' +
-      '<span class="val-box' + (bad ? " bad" : "") + '"><input id="' + o.id + '" class="mono" ' +
-      'type="text" placeholder="' + esc(o.placeholder) + '" autocomplete="off" ' +
-      'spellcheck="false" aria-label="' + o.label + '" aria-describedby="' + o.msgId +
-      '" value="' + esc(o.text) + '"' + (bad ? ' aria-invalid="true"' : "") + '></span>' +
-      '<button class="btn sm" data-' + o.attr + '-reset="1" title="' + o.resetTitle + '">' +
-      icon("reset", 13) + 'Reset</button>' + calcToggle() + '</span>';
+    return '<div class="val-tool"><div class="val-row"><label class="val-lab" for="' + o.id +
+      '">' + o.label + '</label><span class="val-box' + (bad ? " bad" : "") + '"><input id="' +
+      o.id + '" class="mono" type="text" placeholder="' + esc(o.placeholder) +
+      '" autocomplete="off" spellcheck="false" aria-describedby="' + o.msgId + ' ' + o.msgId +
+      '-hint" value="' + esc(o.text) + '"' + (bad ? ' aria-invalid="true"' : "") + '>' +
+      '<button class="val-reset" data-' + o.attr + '-reset="1" title="' + o.resetTitle +
+      '" aria-label="' + o.resetTitle + '">' + icon("reset", 18) + '</button></span></div>' +
+      '<div class="val-sub"><span class="val-msg" id="' + o.msgId + '" role="alert">' +
+      (bad ? esc(o.parsed.msg) : "") + '</span><span class="val-hint" id="' + o.msgId +
+      '-hint">' + o.hint + '</span></div></div>';
   }
   // Repaint a value box in place after typing, so the input keeps focus and the cursor.
   function showParsed(id, msgId, p) {
     var input = document.getElementById(id);
-    if (!input) return;  // the calculator is closed
+    if (!input) return;
     input.parentNode.classList.toggle("bad", !p.ok);
     document.getElementById(msgId).textContent = p.ok ? "" : p.msg;
   }
@@ -692,11 +692,8 @@
     }
     return vizPanel({
       title: "Bit layout", cls: "bits-panel",
-      status: '<span class="chip viz-status" id="bits-status">' + esc(statusText(BITS)) +
-        '</span>',
+      status: '<span class="viz-note" id="bits-status">' + esc(statusText(BITS)) + '</span>',
       tools: collapseToggle("bits", false, "the diagram"),
-      caption: plural(r.fields.length, "field") + ' · hover a field for details · click a ' +
-        'bit to flip it',
       scale: "bits",
       // The SVG draws its own bit-number axis under the bar.
       track: '<div class="bf-wrap viz-track" id="bf">' +
@@ -727,42 +724,33 @@
       facts.push(["Block", '<a href="' + hrefBlock(S.b) + '">' + esc(b.name) + '</a>']);
     }
     // A fill page like Overview and block pages: the Fields panel takes the rest of the window
-    // and scrolls inside, so a 31-field register never pushes the title bar and pager away.
+    // and scrolls inside; the footer row under it (field count, description, pager) stays put.
     return '<div class="page fill reg-page">' + pageTop({
-        title: r.name, chips: accChip(r.access) + internalChip(r), facts: facts,
-        right: '<div class="pager">' + step(-1, "left", "Previous register", "k") +
-          '<span class="muted">' + (S.r + 1) + ' / ' + n + '</span>' +
-          step(1, "right", "Next register", "j") + '</div>'
-      }) +
+        title: r.name, chips: accChip(r.access) + internalChip(r), facts: facts }) +
       bitsBlock(r, BITS, min) +
-      // The register description lives here, below the bit layout, so it never pushes the
-      // layout panel down - that panel starts at the same y as on the other two pages.
       '<section class="panel grow fields-panel"><div class="panel-head fields-head">' +
-      '<h2>Fields</h2><span class="muted">' + plural(r.fields.length, "field") +
-      ', MSB first</span>' + (r.description ? '<span class="reg-desc" title="' +
-        esc(r.description) + '">' + esc(r.description) + '</span>' : "") +
-      valueTools({ id: "reg-val", msgId: "val-msg", attr: "val", label: "Register value in hex",
+      '<h2>Fields</h2>' +
+      valueTools({ id: "reg-val", msgId: "val-msg", attr: "val", label: "Value calculator",
         hint: "Starts at the reset value · type hex or click bits · not saved",
         placeholder: "0x…", text: S.valueText, parsed: S.value,
         resetTitle: "Back to the reset value, " + resetText(r) }) + '</div>' +
-      '<div id="ft" class="tscroll">' + fieldTable(r, true, curValue()) + '</div></section></div>';
+      '<div id="ft" class="tscroll">' + fieldTable(r, true, curValue()) + '</div></section>' +
+      '<footer class="reg-foot"><span class="muted">' + plural(r.fields.length, "field") +
+      ', MSB first</span>' + (r.description ? '<span class="reg-desc" title="' +
+        esc(r.description) + '">' + esc(r.description) + '</span>' : '<span class="grow">' +
+        '</span>') + '<nav class="pager" aria-label="Registers">' +
+        step(-1, "left", "Previous register", "k") + '<span class="muted">' + (S.r + 1) +
+        ' / ' + n + '</span>' + step(1, "right", "Next register", "j") + '</nav></footer></div>';
   }
   // Flip one bit of the value (starting from the reset value when nothing is typed) and write
   // the result back into the Value box, so the box, the diagram and the table always agree.
   function flipBit(i) {
-    var r = BLOCKS[S.b].registers[S.r], size = r.size || 32, wasClosed = !S.calcOpen;
-    S.calcOpen = true;  // flipping a bit is using the calculator, so open it
-    save("calcOpen", true);
+    var r = BLOCKS[S.b].registers[S.r], size = r.size || 32;
     var bits = curValue().slice();
     bits[i] = bits[i] ? 0 : 1;
     var text = bitsHex(bits, 0, size);
-    if (wasClosed) {
-      applyValue(text);
-      render(false);
-    } else {
-      document.getElementById("reg-val").value = text;
-      applyValue(text);
-    }
+    document.getElementById("reg-val").value = text;
+    applyValue(text);
     // The diagram was redrawn, so give keyboard focus back to the same bit.
     document.querySelector('#bf [data-bit="' + i + '"]').focus({ preventScroll: true });
   }
@@ -888,7 +876,7 @@
     return '<div class="lanes viz-track"' + (cap ? ' style="max-height:' + (cap * 27 + 20) +
       'px"' : "") +
       '><div class="lane-grid" style="grid-template-columns:' + tmpl +
-      ';grid-template-rows:repeat(' + laneCount + ',24px) 14px">' + segs + marks +
+      ';grid-template-rows:repeat(' + laneCount + ',24px) 12px">' + segs + marks +
       '</div></div>';
   }
   // Lanes for the current view of the map: every block, or only the overlapping ones.
@@ -1607,7 +1595,7 @@
       '<li>Every page has its own link (the URL after <code>#</code>), so back/forward work and ' +
       'you can send someone straight to a register.</li>' +
       '<li>Click any address, offset or reset value to copy it.</li>' +
-      '<li><b>Value calculator</b> - on a register page, the button above the Fields table opens a hex input; <code>0x</code> is optional. Every register starts at its <b>reset value</b> and keeps it until you type another value or click a bit to flip it. The box opens holding the current value, so you edit it in place. The value always shows: every bit carries a 0 or 1, and the Fields table’s <i>Value</i> column gives each field’s slice, the enum name it matches, or <i>≠ reset</i>. <i>Reset</i> drops what you typed and goes back to the reset value. Block pages have no calculator; they show every register’s value (in the registers table and under the register layout), and values changed from reset stand out. Closing the calculator only hides the box; the values stay. Nothing is saved or sent; a reload clears them.</li>' +
+      '<li><b>Value calculator</b> - on a register page, the hex input at the top right of the Fields table; <code>0x</code> is optional. Every register starts at its <b>reset value</b> and keeps it until you type another value or click a bit to flip it. The box holds the current value, so you edit it in place. The value always shows: every bit carries a 0 or 1, and the Fields table’s <i>Value</i> column gives each field’s slice, the enum name it matches, or <i>≠ reset</i>. The reset arrow inside the box drops what you typed and goes back to the reset value. Block pages have no calculator; they show every register’s value (in the registers table and under the register layout), and values changed from reset stand out. Nothing is saved or sent; a reload clears them.</li>' +
       '<li>The arrow in the Bit layout and Register layout headers <b>collapses the diagram</b> to just its ' +
       'coloured bar so the Fields table gets the room; the choice is remembered. Long descriptions show two lines ' +
       '(<i>more</i> expands them) and enumerated values fold under <i>N values</i>.</li></ul>' +
@@ -1772,9 +1760,9 @@
     return PRINT_MODES.filter(function (x) { return x.id === m; })[0].name;
   }
   function nKeys(o) { return Object.keys(o).length; }
-  // Printed copies are measured at the datasheet's width (a nominal 690px, which fits A4 and
+  // Printed copies are measured at the datasheet's width (a nominal 688px, which fits A4 and
   // Letter), in an off-screen probe, so the printed numbers describe the printed drawing.
-  var PRINT_PX = 690;
+  var PRINT_PX = 688;
   function scaled(html, key, bi) {
     var host = document.createElement("div");
     host.style.cssText = "position:fixed;left:-10000px;top:0;visibility:hidden;width:" +
@@ -2118,7 +2106,7 @@
     "[data-regs-mode],[data-bit],[data-more]," +
     "[data-bits-mode],[data-val-reset],[data-anom-more],[data-pop-open]," +
     "[data-pop-close],[data-map-mode],[data-map-only-bad],[data-href]," +
-    "[data-calc],#issues-btn,[data-print-mode],[data-pd-close],[data-pd-all],[data-pd-none]," +
+    "#issues-btn,[data-print-mode],[data-pd-close],[data-pd-all],[data-pd-none]," +
     "[data-pd-go],[data-pd-twisty],#print-dlg,#print-btn,[data-dt-copy],[data-dt-download]";
   function onActivate(t, ev) {
     var d = t.dataset || {};
@@ -2128,13 +2116,6 @@
     if (d.popClose != null) {
       setIssues(false);
       return document.getElementById("issues-btn").focus();
-    }
-    if (d.calc != null) {
-      S.calcOpen = !S.calcOpen;
-      save("calcOpen", S.calcOpen);
-      render(false);
-      var box = document.getElementById("reg-val");
-      return box && S.calcOpen ? box.focus() : undefined;
     }
     if (d.mapMode != null) return setMapMode(d.mapMode);
     if (d.mapOnlyBad != null) {
@@ -2338,10 +2319,9 @@
   S.regsMode = load("regsMode", window.innerHeight < 760 ? "min" : "normal") === "min"
     ? "min" : "normal";
   S.mapOnlyBad = !!load("mapOnlyBad", false);
-  S.calcOpen = !!load("calcOpen", true);  // open until you close it
   // Register maps sit one folder below the site root.
   SH.init({ ownRegs: ownRegs, selfNav: selfNav, prefix: "../", self: SELF });
-  document.getElementById("print-btn").innerHTML = icon("print", 16) +
+  document.getElementById("print-btn").innerHTML = icon("print", 20) +
     '<span class="btn-label">Print</span>';
   buildNav();
   route();
